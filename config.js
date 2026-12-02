@@ -23,6 +23,8 @@ window.DASHBOARD_CONFIG = {
     { id: 'routine', on: true, size: 'half' },
     { id: 'news', on: true, size: 'half' },
     { id: 'calendar', on: true, size: 'half' },
+    { id: 'schedule', on: true, size: 'half' },
+    { id: 'braindump', on: true, size: 'full' },
     { id: 'projects', on: true, size: 'full' },
     { id: 'auction', on: true, size: 'full' }
   ]

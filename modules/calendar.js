@@ -109,8 +109,12 @@
       var monthKey = ymKey(viewYM.y, viewYM.m);
       var active = selectedDate || today;
 
+      var split = !!document.querySelector('[data-type="schedule"]');
+      function dayEvents(date) {
+        return evs.filter(function (e) { return e.date === date; }).sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : 1; });
+      }
       function manualList(date, heading) {
-        var list = evs.filter(function (e) { return e.date === date && e.src === 'manual'; }).sort(function (a, b) { return (a.time || '') < (b.time || '') ? -1 : 1; });
+        var list = dayEvents(date).filter(function (e) { return e.src === 'manual'; });
         return '<h3 class="cal-h">' + heading + '</h3>' +
           (list.length ? '<ul class="list">' + list.map(function (e) {
             return '<li><span class="routine-time" style="width:48px">' + h(e.time || '종일') + '</span><span class="grow">' + h(e.title) + '</span><button type="button" class="icon-btn" data-del="' + e.id + '" aria-label="일정 삭제">' + ctx.icon('trash') + '</button></li>';
@@ -140,11 +144,10 @@
             (more ? '<div class="cal-more">+' + (list.length - showMax) + '</div>' : '') +
             '</div>';
         }).join('') + '</section></div>' +
-        '<p class="data-note">파란 동그라미는 오늘, 일요일 칸 이름은 빨강이에요. 날짜를 누르면 그 날에 일정을 추가할 수 있어요. 맨 위 다음 일정은 이 달력에서 가장 가까운 일정이에요. (예시) 일정은 자리표시자예요.</p>' +
-        '<h3 class="cal-h">일정 추가</h3>' +
-        '<form class="field" data-add><input type="date" name="date" value="' + h(active) + '" aria-label="날짜"><input type="time" name="time" value="09:00" style="max-width:120px" aria-label="시간"><input type="text" name="title" maxlength="80" placeholder="일정 이름 (예: 아침 점검)" aria-label="일정 이름"><button class="btn small primary" type="submit">추가</button></form>' +
-        manualList(today, '오늘 일정 <span class="chip gray">직접 적는 목록</span>') +
-        (active !== today ? manualList(active, '고른 날의 일정 <span class="chip gray">' + h(active) + '</span>') : '') +
+        '<p class="data-note">' + (split ? '날짜를 누르면 옆의 오늘 일정 카드가 그 날로 바뀌어요.' : '파란 동그라미는 오늘, 일요일 칸 이름은 빨강이에요. 날짜를 누르면 그 날에 일정을 추가할 수 있어요.') + ' (예시) 일정은 자리표시자예요.</p>' +
+        (split ? '' : '<h3 class="cal-h">일정 추가</h3><form class="field" data-add><input type="date" name="date" value="' + h(active) + '" aria-label="날짜"><input type="time" name="time" value="09:00" style="max-width:120px" aria-label="시간"><input type="text" name="title" maxlength="80" placeholder="일정 이름 (예: 아침 점검)" aria-label="일정 이름"><button class="btn small primary" type="submit">추가</button></form>' +
+          manualList(today, '오늘 일정 <span class="chip gray">직접 적는 목록</span>') +
+          (active !== today ? manualList(active, '고른 날의 일정 <span class="chip gray">' + h(active) + '</span>') : '')) +
         (src
           ? '<h3 class="cal-h">구글 캘린더 <span class="chip gray">월간 보기</span></h3><iframe class="cal-frame cal-frame-month" src="' + h(src) + '" title="구글 캘린더 월간 보기" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="small muted">구글 캘린더 삽입 화면 · 월간 보기</span><span>' + HELP + '</span></div>'
           : '<form class="stack" data-connect style="padding:12px;border:1px dashed var(--line);border-radius:10px;background:#FAFCFF;margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center"><strong class="small">구글 캘린더 연결 (월간 보기)</strong>' + HELP + '</div><div class="field"><input type="text" name="embed" placeholder="삽입 코드나 캘린더 주소를 붙여 넣기" aria-label="구글 캘린더 삽입 주소"><button class="btn primary small" type="submit">연결</button></div><p class="small muted">로그인 연동 없이, 캘린더의 삽입 코드만 있으면 돼요. 화면은 월간 보기로 열려요.</p></form>') +
@@ -164,13 +167,14 @@
       }
       el.querySelector('[data-cal="prev"]').addEventListener('click', function () { shift(-1); });
       el.querySelector('[data-cal="next"]').addEventListener('click', function () { shift(1); });
-      el.querySelector('[data-cal="today"]').addEventListener('click', function () { viewYM = { y: now.getFullYear(), m: now.getMonth() }; selectedDate = today; ctx.rerender(); });
+      el.querySelector('[data-cal="today"]').addEventListener('click', function () { viewYM = { y: now.getFullYear(), m: now.getMonth() }; selectedDate = today; ctx.rerender(); if (split) Dashboard.renderType('schedule'); });
       function pick(dayEl) {
         selectedDate = dayEl.dataset.day;
         focusAdd = true;
         ctx.rerender();
+        if (split) Dashboard.renderType('schedule');
       }
-      if (focusAdd) {
+      if (focusAdd && el.querySelector('[data-add]')) {
         focusAdd = false;
         var titleField = el.querySelector('[data-add] [name=title]');
         if (titleField) titleField.focus();
@@ -190,7 +194,8 @@
         ctx.saveSettings(s);
         ctx.toast('캘린더를 연결했어요 · 월간 보기로 열려요');
       });
-      el.querySelector('[data-add]').addEventListener('submit', function (e) {
+      var addForm = el.querySelector('[data-add]');
+      if (addForm) addForm.addEventListener('submit', function (e) {
         e.preventDefault();
         e.stopPropagation();
         var t = e.target.elements.namedItem('title').value.trim();
@@ -198,11 +203,11 @@
         d.events.push({ id: Date.now(), date: e.target.elements.namedItem('date').value || today, time: e.target.elements.namedItem('time').value || '09:00', title: t });
         ctx.save(d);
       });
-      el.addEventListener('click', function (e) {
+      el.onclick = function (e) {
         var b = e.target.closest('[data-del]');
         if (b) { d.events = d.events.filter(function (x) { return String(x.id) !== b.dataset.del; }); ctx.save(d); }
         else if (e.target.closest('[data-clear-ics]')) { d.ics = []; ctx.save(d); }
-      });
+      };
       var file = el.querySelector('input[type=file]');
       if (file) file.addEventListener('change', function (e) {
         var f = e.target.files[0];
@@ -217,6 +222,88 @@
         };
         r.readAsText(f);
       });
+    }
+  });
+
+  function niceDay(date, todayStr) {
+    if (!date || date === todayStr) return '오늘';
+    var d = new Date();
+    d.setDate(d.getDate() + 1);
+    if (date === Dashboard.today(d)) return '내일';
+    return Number(date.slice(5, 7)) + '월 ' + Number(date.slice(8, 10)) + '일';
+  }
+
+  Dashboard.registerModule({
+    id: 'schedule',
+    title: '오늘 일정',
+    icon: 'clock',
+    size: 'half',
+    description: '캘린더에서 고른 날의 일정. 데스크톱에서는 달력 오른쪽 반 칸에 같은 높이로 붙어요.',
+    defaults: function () { return {}; },
+    render: function (el, ctx) {
+      var h = ctx.h;
+      var cal = Dashboard.findByType('calendar');
+      if (!cal) {
+        el.innerHTML = '<p class="empty">일정을 보려면 캘린더 모듈이 필요해요.</p><button type="button" class="btn small" data-action="add" data-type="calendar">캘린더 추가</button>';
+        return;
+      }
+      var today = ctx.today();
+      var active = selectedDate || today;
+      var d = cal.data;
+      if (!Array.isArray(d.events)) d.events = [];
+      var evs = allEvents(d, today).filter(function (e) { return e.date === active; })
+        .sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : 1; });
+      var label = niceDay(active, today);
+      el.innerHTML =
+        '<div class="sched-body">' +
+        '<div class="sched-top"><strong>' + h(label) + '</strong>' +
+        (active === today
+          ? '<span class="chip">' + evs.length + '건</span>'
+          : '<button type="button" class="btn small" data-sched-today>오늘로</button>') +
+        '</div>' +
+        '<form class="sched-add" data-add>' +
+        '<input type="date" name="date" value="' + h(active) + '" aria-label="날짜">' +
+        '<div class="field"><input type="time" name="time" value="09:00" aria-label="시간"><input type="text" name="title" maxlength="80" placeholder="일정 이름 (예: 아침 점검)" aria-label="일정 이름"><button class="btn small primary" type="submit">추가</button></div>' +
+        '</form>' +
+        '<div class="sched-list">' +
+        (evs.length ? '<ul class="list">' + evs.map(function (e) {
+          var manual = e.src === 'manual';
+          return '<li><span class="routine-time">' + h(e.time || '종일') + '</span><span class="grow">' + h(e.title) + '</span>' +
+            (manual ? '<button type="button" class="icon-btn" data-del="' + e.id + '" aria-label="일정 삭제">' + ctx.icon('trash') + '</button>' : '<span class="chip gray">ics</span>') +
+            '</li>';
+        }).join('') + '</ul>' : '<p class="empty">이 날 일정이 없어요. 위에서 추가하거나 달력에서 다른 날을 누르세요.</p>') +
+        '</div>' +
+        '<p class="data-note">달력의 날짜를 누르면 이 목록이 그 날로 바뀌어요.</p></div>';
+
+      if (focusAdd) {
+        focusAdd = false;
+        var titleField = el.querySelector('[name=title]');
+        if (titleField) titleField.focus();
+      }
+      var form = el.querySelector('[data-add]');
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var t = e.target.elements.namedItem('title').value.trim();
+        if (!t) return;
+        var date = e.target.elements.namedItem('date').value || today;
+        selectedDate = date;
+        d.events.push({ id: Date.now(), date: date, time: e.target.elements.namedItem('time').value || '09:00', title: t });
+        Dashboard.commit(cal.item.uid);
+        ctx.rerender();
+      });
+      el.onclick = function (e) {
+        var b = e.target.closest('[data-del]');
+        if (b) {
+          d.events = d.events.filter(function (x) { return String(x.id) !== b.dataset.del; });
+          Dashboard.commit(cal.item.uid);
+          ctx.rerender();
+        } else if (e.target.closest('[data-sched-today]')) {
+          selectedDate = today;
+          ctx.rerender();
+          Dashboard.renderType('calendar');
+        }
+      };
     }
   });
 })();

@@ -11,6 +11,7 @@
   var state = null;
   var cleanups = {};
   var editing = false;
+  var modulesOpen = false;
 
   function h(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -55,7 +56,8 @@
     drag: '<path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/>',
     external: '<path d="M15 3h6v6M21 3l-9 9M9 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/>',
     auction: '<path d="M14 4 4 14l2 2 10-10zM12 6l6 6M3 20h12"/><path d="m15 13 6 6"/>',
-    bot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V5M9 4h6M9 13h.01M15 13h.01M9 16h6"/>'
+    bot: '<rect x="5" y="8" width="14" height="11" rx="2"/><path d="M12 8V5M9 4h6M9 13h.01M15 13h.01M9 16h6"/>',
+    pin: '<path d="M9 3h6l-1 6 3 2v2H7v-2l3-2zM12 13v8"/>'
   };
   function icon(name) {
     return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || ICONS.grid) + '</svg>';
@@ -122,6 +124,31 @@
     if (!s.calendarHalfApplied) {
       s.layout.forEach(function (it) { if (it.type === 'calendar') it.size = 'half'; });
       s.calendarHalfApplied = true;
+    }
+    if (!s.scheduleBesideApplied) {
+      var calAt = s.layout.findIndex(function (it) { return it.type === 'calendar'; });
+      var schAt = s.layout.findIndex(function (it) { return it.type === 'schedule'; });
+      if (schAt >= 0 && calAt >= 0 && schAt !== calAt + 1) {
+        var moved = s.layout.splice(schAt, 1)[0];
+        moved.size = 'half';
+        calAt = s.layout.findIndex(function (it) { return it.type === 'calendar'; });
+        s.layout.splice(calAt + 1, 0, moved);
+      } else if (schAt < 0) {
+        var card = { uid: 'schedule', type: 'schedule', size: 'half' };
+        if (calAt >= 0) s.layout.splice(calAt + 1, 0, card);
+        else s.layout.push(card);
+      }
+      s.scheduleBesideApplied = true;
+    }
+    if (!s.brainDumpApplied) {
+      if (!s.layout.some(function (it) { return it.type === 'braindump'; })) {
+        var after = s.layout.findIndex(function (it) { return it.type === 'schedule'; });
+        if (after < 0) after = s.layout.findIndex(function (it) { return it.type === 'calendar'; });
+        var dump = { uid: 'braindump', type: 'braindump', size: 'full' };
+        if (after >= 0) s.layout.splice(after + 1, 0, dump);
+        else s.layout.push(dump);
+      }
+      s.brainDumpApplied = true;
     }
     return s;
   }
@@ -279,11 +306,9 @@
       ['#/settings', 'settings', '설정', r.page === 'settings']
     ];
     var hubNav = (window.Hub && Hub.sidebarHtml) ? Hub.sidebarHtml(r.page === 'hub' ? (r.uid || 'all') : '') : '';
-    return '<div class="shell">' +
-      '<aside class="sidebar" aria-label="주 메뉴">' + brandHtml() +
-        '<label class="side-search">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 검색" aria-label="모듈 검색" autocomplete="off"></label>' +
-        '<button type="button" class="btn side-edit" data-action="picker">' + icon('plus') + '모듈 추가·배치 편집</button>' +
-        '<nav class="nav-list">' + navHtml() + hubNav + '</nav>' +
+    return '<div class="shell' + (modulesOpen ? ' modules-open' : '') + '">' +
+      '<aside class="sidebar sidebar-left" aria-label="봇 허브">' + brandHtml() +
+        '<nav class="nav-list hub-nav">' + hubNav + '</nav>' +
         '<div class="sidebar-bottom"><a class="nav-link ' + (r.page === 'settings' ? 'active' : '') + '" href="#/settings" draggable="false">' + icon('settings') + '<span class="nav-text">설정</span></a>' +
           '<div class="profile"><span class="avatar">' + h((p.name || '소').slice(0, 1)) + '</span><div class="profile-copy"><strong>' + h(p.name) + '</strong><small>' + h(p.role) + '</small></div></div></div>' +
       '</aside>' +
@@ -291,6 +316,14 @@
         '<div class="topbar-right"><button type="button" class="icon-btn" data-action="picker" aria-label="모듈 추가·배치 편집">' + icon('search') + '</button><button type="button" class="icon-btn" data-action="edit" aria-label="배치 편집">' + icon('edit') + '</button></div></header>' +
         '<a class="next-bar" id="next-bar" href="#/home" aria-live="polite">' + nextBarHtml() + '</a>' +
         '<main id="main" class="main" tabindex="-1"></main></div>' +
+      '<aside class="sidebar sidebar-right" id="module-menu" aria-label="모듈 메뉴">' +
+        '<div class="side-head"><strong>모듈</strong><button type="button" class="icon-btn modules-close" data-action="modules-close" aria-label="모듈 메뉴 닫기">' + icon('close') + '</button></div>' +
+        '<label class="side-search">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 검색" aria-label="모듈 검색" autocomplete="off"></label>' +
+        '<button type="button" class="btn side-edit" data-action="picker">' + icon('plus') + '모듈 추가·배치 편집</button>' +
+        '<nav class="nav-list">' + navHtml() + '</nav>' +
+      '</aside>' +
+      '<button type="button" class="modules-toggle" data-action="modules-toggle" aria-expanded="' + (modulesOpen ? 'true' : 'false') + '" aria-controls="module-menu">모듈</button>' +
+      '<button type="button" class="modules-backdrop" data-action="modules-close" aria-label="모듈 메뉴 닫기"></button>' +
       '<nav class="mobile-nav" aria-label="모바일 메뉴">' +
         mob.map(function (m) { return '<a href="' + m[0] + '" class="' + (m[3] ? 'active' : '') + '">' + icon(m[1]) + '<span>' + m[2] + '</span></a>'; }).join('') +
       '</nav></div>';
@@ -311,7 +344,7 @@
     var tools = '<span class="drag-handle card-grip" data-drag-handle title="끌어서 순서 변경" aria-label="' + h(itemTitle(item)) + ' 순서 변경">' + icon('drag') + '</span>' +
       editButtons(item, true) + gear +
       (single ? '' : '<a class="icon-btn" href="#/m/' + h(item.uid) + '" aria-label="크게 보기" title="크게 보기">' + icon('external') + '</a>');
-    return '<section class="card pad mod size-' + (single ? 'full' : h(item.size || def.size)) + '" data-mod="' + h(item.uid) + '" aria-labelledby="t-' + h(item.uid) + '">' +
+    return '<section class="card pad mod size-' + (single ? 'full' : h(item.size || def.size)) + '" data-mod="' + h(item.uid) + '" data-type="' + h(item.type) + '" aria-labelledby="t-' + h(item.uid) + '">' +
       '<div class="card-title"><h2 id="t-' + h(item.uid) + '">' + icon(def.icon) + '<span>' + h(itemTitle(item)) + '</span></h2><div class="card-tools">' + tools + '</div></div>' +
       '<div class="mod-body"></div></section>';
   }
@@ -343,7 +376,7 @@
     return '<div class="heading"><div><h1>오늘의 대시보드</h1><p>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일 · 모듈 ' + items.length + '개 · 이 브라우저에 저장돼요</p></div>' +
       '<div class="heading-actions"><button type="button" class="btn ' + (editing ? 'on' : '') + '" data-action="edit">' + icon('edit') + (editing ? '편집 끝내기' : '배치 편집') + '</button>' +
       '<button type="button" class="btn primary" data-action="picker">' + icon('plus') + '모듈 추가</button></div></div>' +
-      (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌거나 왼쪽 메뉴의 점 손잡이를 끌어 순서를 바꾸세요. ↑↓ 는 순서, ⤢ 는 반 칸/한 줄, 휴지통은 빼기예요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '');
+      (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌거나 오른쪽 모듈 메뉴의 점 손잡이를 끌어 순서를 바꾸세요. ↑↓ 는 순서, ⤢ 는 반 칸/한 줄, 휴지통은 빼기예요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '');
   }
   function footerHtml() {
     return '<footer class="footer"><span>소피의 대시보드 · 몰타 · 서울</span><span>입력은 이 브라우저(localStorage)에만 저장 · 날씨는 Open-Meteo</span></footer>';
@@ -431,6 +464,7 @@
     } else {
       main.innerHTML = homeHtml();
       document.title = CFG.title || '소피의 대시보드';
+      visibleLayout().forEach(function (i) { moduleData(i); moduleSettings(i); });
       visibleLayout().forEach(function (i) { renderCard(i); });
       bindDrag(main.querySelector('#board'), '[data-mod]', 'data-mod');
     }
@@ -520,7 +554,7 @@
     });
   }
   function bindNavDrag() {
-    var nav = document.querySelector('.nav-list');
+    var nav = document.querySelector('.sidebar-right .nav-list');
     if (!nav) return;
     var dragUid = null;
     nav.querySelectorAll('[data-nav-uid]').forEach(function (row) {
@@ -546,7 +580,7 @@
     });
   }
   function bindSideFilter() {
-    var input = document.querySelector('[data-nav-filter]');
+    var input = document.querySelector('.sidebar-right [data-nav-filter]');
     if (!input) return;
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase();
@@ -630,7 +664,16 @@
     var b = e.target.closest('[data-action]');
     if (!b || b.tagName === 'INPUT') return;
     var a = b.dataset.action, u = b.dataset.uid, inPicker = b.dataset.in === 'picker', dlg = document.getElementById('modal');
-    if (a === 'picker') openPicker();
+    if (a === 'modules-toggle') {
+      modulesOpen = !modulesOpen;
+      var shell = document.querySelector('.shell');
+      if (shell) shell.classList.toggle('modules-open', modulesOpen);
+      b.setAttribute('aria-expanded', modulesOpen ? 'true' : 'false');
+    } else if (a === 'modules-close') {
+      modulesOpen = false;
+      var shellClose = document.querySelector('.shell');
+      if (shellClose) shellClose.classList.remove('modules-open');
+    } else if (a === 'picker') openPicker();
     else if (a === 'close') dlg.close();
     else if (a === 'add') {
       var pickerOpen = dlg.open && !!dlg.querySelector('[data-picker-search]');
@@ -734,7 +777,18 @@
   function findByType(type) {
     var item = state && state.layout.find(function (i) { return i.type === type && registry[i.type]; });
     if (!item) return null;
-    return { item: item, data: state.data[item.uid] || {}, settings: state.settings[item.uid] || {} };
+    return { item: item, data: moduleData(item), settings: moduleSettings(item) };
+  }
+  function renderType(type) {
+    if (!state) return;
+    state.layout.forEach(function (it) { if (it.type === type && registry[it.type]) renderCard(it); });
+  }
+  function commit(uid) {
+    persist();
+    var item = state.layout.find(function (i) { return i.uid === uid; });
+    if (!item) return;
+    renderCard(item);
+    touchSummary(item.type);
   }
 
   function start() {
@@ -779,6 +833,8 @@
     findByType: findByType,
     collectEvents: collectCalendarEvents,
     nextUp: nextEvent,
+    renderType: renderType,
+    commit: commit,
     refresh: function () { render(); }
   };
 })();
