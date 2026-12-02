@@ -1,0 +1,117 @@
+{
+  "note": "자리표시자 파일입니다. 실제 봇 기록으로 통째로 바꿔 주세요. 개인 정보(전화번호, 주소, 계정, 실명 메모)는 넣지 마세요. 바꾸는 법은 README.md 를 보세요.",
+  "bots": [
+    { "id": "jani", "name": "자니", "desc": "일정·개인 메모" },
+    { "id": "auction", "name": "경매", "desc": "입찰 전 체크 메모" },
+    { "id": "english", "name": "영어공부", "desc": "표현·복습" },
+    { "id": "stock", "name": "주식", "desc": "국장·미장 메모" },
+    { "id": "food", "name": "맛집", "desc": "가고 싶은 곳" },
+    { "id": "malta-news", "name": "몰타 뉴스", "desc": "현지 소식 메모" },
+    { "id": "realty", "name": "부동산 시황", "desc": "시황 메모" },
+    { "id": "travel", "name": "여행", "desc": "여행 준비" },
+    { "id": "blog", "name": "블로그", "desc": "글감" },
+    { "id": "kr-news", "name": "한국 뉴스", "desc": "국내 소식 메모" },
+    { "id": "kim-shorts", "name": "김숏츠", "desc": "짧은 영상 아이디어" }
+  ],
+  "entries": [
+    {
+      "id": "ex-jani-1",
+      "date": "2026-12-01",
+      "bot": "jani",
+      "title": "아침 브리핑 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 대화나 개인 일정이 아니에요. data/hub.json 을 교체하면 이 글이 바뀝니다.",
+      "takeaways": ["예시: 오늘 일정을 먼저 본다", "예시: 몰타와 서울 시계를 같이 본다"],
+      "example": true
+    },
+    {
+      "id": "ex-auction-1",
+      "date": "2026-11-28",
+      "bot": "auction",
+      "title": "입찰 체크 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 사건번호나 물건이 아니에요.",
+      "takeaways": ["예시: 보증금·신분증·도장은 경매 표에서 직접 체크한다"],
+      "example": true
+    },
+    {
+      "id": "ex-english-1",
+      "date": "2026-12-01",
+      "bot": "english",
+      "title": "표현 복습 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 학습 기록이 아니에요.",
+      "takeaways": ["예시: 오늘 외울 문장 3개를 여기에 적는다"],
+      "example": true
+    },
+    {
+      "id": "ex-stock-1",
+      "date": "2026-11-30",
+      "bot": "stock",
+      "title": "시황 메모 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 매수·매도 추천이 아니고, 실제 기록이 아니에요.",
+      "takeaways": ["예시: 숫자와 판단은 hub.json 에 직접 적는다"],
+      "example": true
+    },
+    {
+      "id": "ex-food-1",
+      "date": "2026-11-20",
+      "bot": "food",
+      "title": "맛집 메모 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 가게 이름이나 주소가 아니에요.",
+      "takeaways": ["예시: 가고 싶은 곳을 한 줄로 남긴다"],
+      "example": true
+    },
+    {
+      "id": "ex-malta-1",
+      "date": "2026-12-01",
+      "bot": "malta-news",
+      "title": "몰타 소식 메모 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 기사가 아니에요.",
+      "takeaways": ["예시: 현지에서 본 소식 요약을 여기에 붙인다"],
+      "example": true
+    },
+    {
+      "id": "ex-realty-1",
+      "date": "2026-11-22",
+      "bot": "realty",
+      "title": "부동산 시황 메모 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 시세나 매물 정보가 아니에요.",
+      "takeaways": ["예시: 뉴스 탭에서 본 헤드라인 중 기억할 것만 적는다"],
+      "example": true
+    },
+    {
+      "id": "ex-travel-1",
+      "date": "2026-11-15",
+      "bot": "travel",
+      "title": "여행 준비 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 예약이나 일정이 아니에요.",
+      "takeaways": ["예시: 도시 목록은 프로젝트 카드와 맞춰 적는다"],
+      "example": true
+    },
+    {
+      "id": "ex-blog-1",
+      "date": "2026-11-27",
+      "bot": "blog",
+      "title": "글감 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 발행된 글이 아니에요.",
+      "takeaways": ["예시: 다음 글 주제를 한 줄로 남긴다"],
+      "example": true
+    },
+    {
+      "id": "ex-kr-1",
+      "date": "2026-11-29",
+      "bot": "kr-news",
+      "title": "한국 소식 메모 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 기사가 아니에요.",
+      "takeaways": ["예시: 헤드라인은 뉴스 모듈이 불러오고, 여기는 내 메모만 둔다"],
+      "example": true
+    },
+    {
+      "id": "ex-shorts-1",
+      "date": "2026-11-25",
+      "bot": "kim-shorts",
+      "title": "숏츠 아이디어 자리표시자 (예시)",
+      "summary": "예시 항목입니다. 실제 영상 기획이 아니에요.",
+      "takeaways": ["예시: 15초 안에 말할 한 문장만 적는다"],
+      "example": true
+    }
+  ]
+}
