@@ -256,8 +256,11 @@
   function runCleanups(u) { (cleanups[u] || []).forEach(function (f) { try { f(); } catch (e) {} }); delete cleanups[u]; }
 
   function route() {
-    var m = location.hash.match(/^#\/(home|m|settings|hub)(?:\/([\w-]+))?/);
-    return m ? { page: m[1], uid: m[2] } : { page: 'home' };
+    var m = location.hash.match(/^#\/(home|m|settings|hub)(?:\/([^?#]*))?/);
+    if (!m) return { page: 'home' };
+    var uid = m[2];
+    if (uid) { try { uid = decodeURIComponent(uid); } catch (e) {} }
+    return { page: m[1], uid: uid };
   }
   function itemTitle(item) {
     var s = state.settings[item.uid] || {};

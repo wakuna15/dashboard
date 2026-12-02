@@ -296,6 +296,27 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .range-row{display:flex;align-items:center;gap:8px}
 .range-row input[type=range]{flex:1;width:auto;min-height:0;padding:0;border:0}
 .hub-side{display:flex;flex-direction:column;gap:1px;padding-bottom:4px}
+.hub-head{margin-bottom:12px}
+.hub-lead{margin-top:6px;font-size:14px;line-height:1.6;color:var(--ink-2)}
+.hub-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
+.hub-date-list{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding-bottom:2px}
+.hub-date-list::-webkit-scrollbar{display:none}
+.hub-date{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap}
+.hub-date.on{background:var(--soft);border-color:#aacfff;color:var(--primary-dark)}
+.hub-date-input{max-width:150px;min-height:32px}
+.hub-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px}
+.hub-card h3{font-size:16px;font-weight:800;letter-spacing:-.02em}
+.hub-card-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.hub-mode{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:8px}
+.hub-mode button{border:0;background:#fff;padding:4px 10px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;min-height:28px}
+.hub-mode button.on{background:var(--soft);color:var(--primary-dark)}
+.hub-day{font-size:13px;font-weight:800;color:var(--primary-dark);margin:14px 0 8px}
+.chat-log{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.chat-msg{max-width:min(640px,88%);padding:8px 12px;border-radius:12px}
+.chat-bot{align-self:flex-start;background:#F2F4F7}
+.chat-user{align-self:flex-end;background:#E8F2FF}
+.chat-time{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.chat-msg p{font-size:13px;line-height:1.55;white-space:pre-wrap}
 .hub-side-link{display:flex;flex-direction:column;gap:1px;min-height:0;padding:3px 8px 3px 6px;border-radius:8px;color:var(--ink-2);font-size:13px;font-weight:600}
 .hub-side-link:hover{background:#F2F5F9}
 .hub-side-link.active{background:var(--soft);color:var(--primary-dark);font-weight:800}
