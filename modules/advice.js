@@ -1,4 +1,4 @@
-/* 오늘의 조언 — data/advice.json 한 건. 인물의 관점을 참고한 글입니다. */
+/* 오늘의 조언 — 하루 주제 하나와, 여러 인물의 관점. 인용은 아닙니다. */
 (function () {
   var ADVISORS = [
     { name: '워런 버핏', field: '투자', key: 'buffett' },
@@ -18,16 +18,35 @@
     return 'buffett';
   }
 
-  function pickEntry(json) {
-    var list = [];
-    if (json && json.advisor && json.advice) list = [json];
-    else if (Array.isArray(json)) list = json;
-    else if (json && Array.isArray(json.entries)) list = json.entries;
-    list = list.filter(function (e) { return e && e.advice && e.advisor; });
+  function asDays(json) {
+    if (json && json.topic && Array.isArray(json.advisors)) return [json];
+    if (Array.isArray(json)) return json.filter(function (d) { return d && d.topic && Array.isArray(d.advisors); });
+    if (json && Array.isArray(json.entries)) return json.entries.filter(function (d) { return d && d.topic && Array.isArray(d.advisors); });
+    return [];
+  }
+
+  function pickDay(json) {
+    var list = asDays(json);
     if (!list.length) return null;
     var today = Dashboard.today();
     for (var i = 0; i < list.length; i++) if (list[i].date === today) return list[i];
     return list[list.length - 1];
+  }
+
+  function ordered(advisors) {
+    var used = {};
+    var out = [];
+    ADVISORS.forEach(function (meta) {
+      for (var i = 0; i < advisors.length; i++) {
+        if (advisors[i] && advisors[i].name === meta.name) {
+          out.push(advisors[i]);
+          used[i] = true;
+          break;
+        }
+      }
+    });
+    advisors.forEach(function (a, i) { if (!used[i] && a && a.name) out.push(a); });
+    return out;
   }
 
   Dashboard.registerModule({
@@ -35,7 +54,7 @@
     title: '오늘의 조언',
     icon: 'quote',
     size: 'full',
-    description: 'data/advice.json 의 오늘 조언. 인물 이름, 분야, 본문, 오늘 해볼 것을 보여요.',
+    description: '하루의 주제 하나와, 여러 인물이 그 상황을 보는 조언. data/advice.json.',
     defaults: function () { return {}; },
     render: function (el, ctx) {
       var h = ctx.h;
@@ -45,21 +64,27 @@
         return r.json();
       }).then(function (json) {
         if (!el.isConnected) return;
-        var entry = pickEntry(json);
-        if (!entry) {
-          el.innerHTML = '<p class="empty">advice.json 에 조언이 없어요.</p>';
+        var day = pickDay(json);
+        if (!day) {
+          el.innerHTML = '<p class="empty">advice.json 에 오늘의 주제가 없어요.</p>';
           return;
         }
-        var key = advisorKey(entry.advisor);
+        var tiles = ordered(day.advisors).map(function (a) {
+          var key = advisorKey(a.name);
+          return '<article class="advice-tile">' +
+            '<div class="advice-top"><strong class="advice-name">' + h(a.name) + '</strong>' +
+            '<span class="chip advice-chip advice-' + key + '">' + h(a.field || '') + '</span></div>' +
+            '<p class="advice-body">' + h(a.advice || '') + '</p>' +
+            (a.action ? '<p class="advice-action"><span>오늘 해볼 것</span>' + h(a.action) + '</p>' : '') +
+            '</article>';
+        }).join('');
         el.innerHTML =
-          '<div class="advice-top">' +
-          '<strong class="advice-name">' + h(entry.advisor) + '</strong>' +
-          '<span class="chip advice-chip advice-' + key + '">' + h(entry.field || '') + '</span>' +
-          (entry.date ? '<span class="small muted">' + h(entry.date) + '</span>' : '') +
+          '<div class="advice-head">' +
+          (day.date ? '<p class="small muted">' + h(day.date) + '</p>' : '') +
+          '<h3 class="advice-title">' + h(day.topic || '') + '</h3>' +
+          (day.situation ? '<p class="advice-situation">' + h(day.situation) + '</p>' : '') +
           '</div>' +
-          '<h3 class="advice-title">' + h(entry.title || '') + '</h3>' +
-          '<p class="advice-body">' + h(entry.advice) + '</p>' +
-          (entry.action ? '<p class="advice-action"><span>오늘 해볼 것</span>' + h(entry.action) + '</p>' : '') +
+          '<div class="advice-grid">' + tiles + '</div>' +
           '<p class="data-note">해당 인물의 관점을 참고한 AI 조언</p>';
       }).catch(function () {
         if (!el.isConnected) return;
