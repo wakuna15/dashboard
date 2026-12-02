@@ -15,7 +15,7 @@
     defaults: function () {
       return {
         projects: [
-          { id: 1, example: true, name: '더브리치', due: plus(21), next: '이번 주 글 주제 정하기 (예시)', memo: '네이버 블로그 카드예요. 마감·다음 단계·메모·진행률은 자리표시자입니다. (예시)', progress: 35 },
+          { id: 1, name: '더브리치', due: plus(21), next: '12/3 예정 글 10편 순차 발행 (다음: 07:13 공공매입임대 총정리)', memo: '최근 발행: 겨울방학 대학생 아르바이트 청주 마감 (12/3 01:02). 12/2에는 11편을 모두 발행했어요.', progress: 35 },
           { id: 2, example: true, name: '동유럽 여행 페이지', due: plus(50), next: '도시 목록 초안 적기 (예시)', memo: '여행 페이지 진행 카드예요. 내용은 자리표시자입니다. (예시)', progress: 15 }
         ]
       };
