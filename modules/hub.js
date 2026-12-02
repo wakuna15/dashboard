@@ -47,10 +47,25 @@
     return job;
   }
 
+  function statusClass(status) {
+    if (status === '진행중') return 'status-go';
+    if (status === '대기') return 'status-wait';
+    return 'status-plan';
+  }
   function metaOf(name) {
     var bots = cache && cache.bots;
     var b = bots && bots[name] ? bots[name] : {};
-    return { summary: b.summary || '', count: Number(b.count) || 0, latest: b.latest || '' };
+    var decisions = (Array.isArray(b.decisions) ? b.decisions : []).slice().sort(function (a, c) {
+      return String(c && c.date || '') < String(a && a.date || '') ? -1 : String(c && c.date || '') > String(a && a.date || '') ? 1 : 0;
+    });
+    return {
+      summary: b.summary || '',
+      count: Number(b.count) || 0,
+      latest: b.latest || '',
+      overview: b.overview || '',
+      decisions: decisions,
+      inProgress: Array.isArray(b.inProgress) ? b.inProgress : []
+    };
   }
 
   function entriesFor(name) {
@@ -110,13 +125,13 @@
 
   function renderCompact(el, bot) {
     var meta = metaOf(bot.name);
-    var latest = entriesFor(bot.name).slice(0, 3);
+    var top = meta.inProgress[0];
     el.innerHTML =
       '<p class="hub-lead">' + h(meta.summary || '요약이 아직 없어요.') + '</p>' +
-      '<p class="small muted">기록 ' + (meta.count || 0) + '건' + (meta.latest ? ' · 최근 ' + h(meta.latest) : '') + '</p>' +
-      (latest.length ? '<ul class="bot-mini">' + latest.map(function (e) {
-        return '<li><span class="grow">' + h(e.title) + '</span><time>' + h(e.date || '') + '</time></li>';
-      }).join('') + '</ul>' : '<p class="empty">기록이 없어요.</p>');
+      '<p class="bot-counts"><span>결정 ' + meta.decisions.length + '</span><span>진행 ' + meta.inProgress.length + '</span></p>' +
+      (top
+        ? '<div class="bot-top"><span class="status-badge ' + statusClass(top.status) + '">' + h(top.status || '예정') + '</span><span class="grow">' + h(top.text || '') + '</span></div>'
+        : '<p class="small muted">진행 중인 일이 없어요.</p>');
   }
 
   function renderFull(el, bot) {
@@ -125,40 +140,83 @@
     var grouped = datesOf(entries);
     var dates = grouped.dates;
     var byDate = grouped.byDate;
+    var ids = {
+      decisions: bot.id + '-decisions',
+      progress: bot.id + '-progress',
+      summary: bot.id + '-summary',
+      raw: bot.id + '-raw'
+    };
     if (datePick[bot.id] && dates.indexOf(datePick[bot.id]) < 0) datePick[bot.id] = '';
-    var picked = datePick[bot.id] || '';
-    el.innerHTML =
-      '<div class="hub-head"><p class="hub-lead">' + h(meta.summary || '') + '</p>' +
-      '<p class="small muted">기록 ' + (meta.count || entries.length) + '건' + (meta.latest ? ' · 최근 ' + h(meta.latest) : '') + '</p></div>' +
-      '<div class="hub-dates">' +
-      '<button type="button" class="btn small" data-date-nav="prev" aria-label="이전 날짜">이전</button>' +
-      '<button type="button" class="btn small" data-date-nav="next" aria-label="다음 날짜">다음</button>' +
-      '<input class="hub-date-input" type="date" data-date-input value="' + h(picked && picked !== '날짜 없음' ? picked : '') + '" aria-label="날짜 필터">' +
-      '<div class="hub-date-list" role="tablist" aria-label="날짜">' +
-      '<button type="button" class="hub-date' + (!picked ? ' on' : '') + '" data-date="">전체</button>' +
-      dates.map(function (d) {
-        return '<button type="button" class="hub-date' + (picked === d ? ' on' : '') + '" data-date="' + h(d) + '">' + h(d) + ' <small>' + byDate[d].length + '</small></button>';
-      }).join('') + '</div></div><div data-hub-list></div>';
 
-    function draw() {
-      var groups = !picked ? dates.map(function (d) { return { date: d, items: byDate[d] }; }) : (byDate[picked] ? [{ date: picked, items: byDate[picked] }] : []);
-      var box = el.querySelector('[data-hub-list]');
-      if (!groups.length) { box.innerHTML = '<p class="empty">이 날짜의 기록이 없어요.</p>'; return; }
-      box.innerHTML = groups.map(function (g) {
-        return '<h2 class="hub-day">' + h(g.date) + '</h2>' + g.items.map(function (e) {
-          var mode = modes[e.id] === 'raw' ? 'raw' : 'sum';
+    function summaryGroups() {
+      return dates.map(function (d) {
+        return '<p class="hub-day">' + h(d) + '</p>' + byDate[d].map(function (e) {
           var takes = Array.isArray(e.takeaways) ? e.takeaways : [];
-          return '<article class="hub-card" data-id="' + h(e.id) + '">' +
-            '<div class="hub-card-top"><h3>' + h(e.title) + '</h3><span class="small muted">' + h(e.date || '') + '</span></div>' +
-            '<div class="hub-mode" role="group" aria-label="보기">' +
-            '<button type="button" class="' + (mode === 'sum' ? 'on' : '') + '" data-mode="sum" data-id="' + h(e.id) + '">요약</button>' +
-            '<button type="button" class="' + (mode === 'raw' ? 'on' : '') + '" data-mode="raw" data-id="' + h(e.id) + '">원본</button></div>' +
-            '<div class="hub-sum"' + (mode === 'raw' ? ' hidden' : '') + '>' +
+          return '<article class="hub-card"><div class="hub-card-top"><h3>' + h(e.title) + '</h3><span class="small muted">' + h(e.date || '') + '</span></div>' +
             (e.summary ? '<p>' + h(e.summary) + '</p>' : '<p class="muted">요약이 없어요.</p>') +
             (takes.length ? '<ul class="takeaways">' + takes.map(function (t) { return '<li>' + h(t) + '</li>'; }).join('') + '</ul>' : '') +
-            '</div><div class="hub-raw"' + (mode === 'raw' ? '' : ' hidden') + ' data-raw-for="' + h(e.id) + '"></div></article>';
+            '</article>';
         }).join('');
       }).join('');
+    }
+
+    el.innerHTML =
+      '<nav class="bot-tabs" aria-label="페이지 구역">' +
+      '<button type="button" class="on" data-jump="' + ids.decisions + '">주요 결정</button>' +
+      '<button type="button" data-jump="' + ids.progress + '">진행 중</button>' +
+      '<button type="button" data-jump="' + ids.summary + '">대화 요약</button>' +
+      '<button type="button" data-jump="' + ids.raw + '">대화 원본</button></nav>' +
+      '<section class="bot-sec" id="' + ids.decisions + '"><h3>주요 결정</h3>' +
+      (meta.decisions.length ? '<ol class="decision-list">' + meta.decisions.map(function (d) {
+        return '<li><time class="date-chip">' + h(d.date || '') + '</time><p>' + h(d.text || '') + '</p></li>';
+      }).join('') + '</ol>' : '<p class="empty">아직 정리된 결정이 없어요.</p>') +
+      '</section>' +
+      '<section class="bot-sec" id="' + ids.progress + '"><h3>진행 중인 일</h3>' +
+      (meta.inProgress.length ? '<ul class="progress-list">' + meta.inProgress.map(function (item) {
+        return '<li class="progress-row"><span class="status-badge ' + statusClass(item.status) + '">' + h(item.status || '예정') + '</span><div class="grow"><p>' + h(item.text || '') + '</p>' +
+          (item.since ? '<small class="muted">' + h(item.since) + '부터</small>' : '') + '</div></li>';
+      }).join('') + '</ul>' : '<p class="empty">진행 중인 일이 없어요.</p>') +
+      '</section>' +
+      '<section class="bot-sec" id="' + ids.summary + '"><h3>지금까지의 대화 요약</h3>' +
+      (meta.overview ? '<p class="hub-overview">' + h(meta.overview) + '</p>' : '<p class="muted">전체 요약이 아직 없어요.</p>') +
+      (entries.length ? summaryGroups() : '<p class="empty">대화 기록이 없어요.</p>') +
+      '</section>' +
+      '<section class="bot-sec" id="' + ids.raw + '"><h3>대화 원본</h3><div data-raw-nav></div><div data-raw-list></div></section>';
+
+    function drawRaw() {
+      var picked = datePick[bot.id] || '';
+      var nav = el.querySelector('[data-raw-nav]');
+      var box = el.querySelector('[data-raw-list]');
+      if (!nav || !box) return;
+      nav.innerHTML =
+        '<div class="hub-dates">' +
+        '<button type="button" class="btn small" data-date-nav="prev" aria-label="이전 날짜">이전</button>' +
+        '<button type="button" class="btn small" data-date-nav="next" aria-label="다음 날짜">다음</button>' +
+        '<input class="hub-date-input" type="date" data-date-input value="' + h(picked && picked !== '날짜 없음' ? picked : '') + '" aria-label="날짜 필터">' +
+        '<div class="hub-date-list" role="tablist" aria-label="날짜">' +
+        '<button type="button" class="hub-date' + (!picked ? ' on' : '') + '" data-date="">전체</button>' +
+        dates.map(function (d) {
+          return '<button type="button" class="hub-date' + (picked === d ? ' on' : '') + '" data-date="' + h(d) + '">' + h(d) + ' <small>' + byDate[d].length + '</small></button>';
+        }).join('') + '</div></div>';
+      var groups = !picked ? dates.map(function (d) { return { date: d, items: byDate[d] }; }) : (byDate[picked] ? [{ date: picked, items: byDate[picked] }] : []);
+      if (!groups.length) { box.innerHTML = '<p class="empty">이 날짜의 기록이 없어요.</p>'; return; }
+      box.innerHTML = groups.map(function (g) {
+        return '<p class="hub-day">' + h(g.date) + '</p>' + g.items.map(function (e) {
+          var open = !!modes[e.id];
+          return '<article class="raw-entry' + (open ? ' open' : '') + '">' +
+            '<button type="button" class="raw-toggle" data-raw-toggle data-id="' + h(e.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+            '<time class="date-chip">' + h(e.date || '') + '</time><strong>' + h(e.title) + '</strong><span class="raw-caret">' + (open ? '접기' : '펼치기') + '</span></button>' +
+            '<div class="hub-raw"' + (open ? '' : ' hidden') + ' data-raw-for="' + h(e.id) + '"></div></article>';
+        }).join('');
+      }).join('');
+      groups.forEach(function (g) {
+        g.items.forEach(function (e) { if (modes[e.id]) fillRaw(e.id); });
+      });
+      var dateInput = nav.querySelector('[data-date-input]');
+      if (dateInput) dateInput.addEventListener('change', function () {
+        datePick[bot.id] = dateInput.value || '';
+        drawRaw();
+      });
     }
 
     function fillRaw(eid) {
@@ -173,7 +231,7 @@
       var ref = parseRaw(entry.raw);
       box.innerHTML = '<p class="muted small">원본을 불러오고 있어요…</p>';
       loadRawFile(ref.path).then(function (file) {
-        if (!el.isConnected || modes[eid] !== 'raw') return;
+        if (!el.isConnected || !modes[eid]) return;
         var live = el.querySelector('[data-raw-for="' + eid + '"]');
         if (!live) return;
         live.innerHTML = chatHtml(file && ref.id ? file[ref.id] : null);
@@ -183,40 +241,60 @@
       });
     }
 
-    draw();
+    function markTab(id) {
+      el.querySelectorAll('[data-jump]').forEach(function (b) {
+        b.classList.toggle('on', b.getAttribute('data-jump') === id);
+      });
+    }
+
+    drawRaw();
+    if (el._botObs) el._botObs.disconnect();
+    if (window.IntersectionObserver) {
+      var obs = new IntersectionObserver(function (list) {
+        var seen = list.filter(function (en) { return en.isIntersecting; }).sort(function (a, b) { return b.intersectionRatio - a.intersectionRatio; })[0];
+        if (seen) markTab(seen.target.id);
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: [0.1, 0.4] });
+      el.querySelectorAll('.bot-sec').forEach(function (sec) { obs.observe(sec); });
+      el._botObs = obs;
+    }
     el.onclick = function (ev) {
+      var jump = ev.target.closest('[data-jump]');
+      if (jump && el.contains(jump)) {
+        var target = document.getElementById(jump.getAttribute('data-jump'));
+        if (target) {
+          markTab(target.id);
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        return;
+      }
       var dateBtn = ev.target.closest('[data-date]');
       if (dateBtn && el.contains(dateBtn) && !dateBtn.hasAttribute('data-date-nav')) {
         datePick[bot.id] = dateBtn.getAttribute('data-date') || '';
-        renderFull(el, bot);
+        drawRaw();
         return;
       }
-      var nav = ev.target.closest('[data-date-nav]');
-      if (nav) {
+      var navBtn = ev.target.closest('[data-date-nav]');
+      if (navBtn) {
+        var picked = datePick[bot.id] || '';
         var idx = picked ? dates.indexOf(picked) : -1;
-        if (nav.getAttribute('data-date-nav') === 'prev') datePick[bot.id] = dates[idx < 0 ? 0 : Math.min(dates.length - 1, idx + 1)] || '';
+        if (navBtn.getAttribute('data-date-nav') === 'prev') datePick[bot.id] = dates[idx < 0 ? 0 : Math.min(dates.length - 1, idx + 1)] || '';
         else datePick[bot.id] = idx <= 0 ? '' : dates[idx - 1];
-        renderFull(el, bot);
+        drawRaw();
         return;
       }
-      var modeBtn = ev.target.closest('[data-mode]');
-      if (!modeBtn) return;
-      var eid = modeBtn.getAttribute('data-id');
-      modes[eid] = modeBtn.getAttribute('data-mode') === 'raw' ? 'raw' : 'sum';
-      var card = modeBtn.closest('.hub-card');
-      card.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.toggle('on', b === modeBtn); });
-      var sum = card.querySelector('.hub-sum');
-      var raw = card.querySelector('.hub-raw');
-      var showRaw = modes[eid] === 'raw';
-      if (sum) sum.hidden = showRaw;
-      if (raw) raw.hidden = !showRaw;
-      if (showRaw) fillRaw(eid);
+      var toggle = ev.target.closest('[data-raw-toggle]');
+      if (!toggle) return;
+      var eid = toggle.getAttribute('data-id');
+      modes[eid] = !modes[eid];
+      var article = toggle.closest('.raw-entry');
+      var raw = article && article.querySelector('.hub-raw');
+      toggle.setAttribute('aria-expanded', modes[eid] ? 'true' : 'false');
+      var caret = toggle.querySelector('.raw-caret');
+      if (caret) caret.textContent = modes[eid] ? '접기' : '펼치기';
+      if (article) article.classList.toggle('open', !!modes[eid]);
+      if (raw) raw.hidden = !modes[eid];
+      if (modes[eid]) fillRaw(eid);
     };
-    var dateInput = el.querySelector('[data-date-input]');
-    if (dateInput) dateInput.addEventListener('change', function () {
-      datePick[bot.id] = dateInput.value || '';
-      renderFull(el, bot);
-    });
   }
 
   function renderBot(bot, el) {
@@ -242,7 +320,7 @@
       title: bot.name,
       icon: bot.icon,
       size: 'half',
-      description: bot.name + ' 봇의 요약과 최근 기록. 크게 보면 날짜별 원본 대화가 나와요.',
+      description: bot.name + ' 봇의 결정, 진행 중 일, 대화 요약과 원본.',
       defaults: function () { return {}; },
       render: function (el) { renderBot(bot, el); }
     });
