@@ -11,7 +11,6 @@
   var state = null;
   var cleanups = {};
   var editing = false;
-  var modulesOpen = false;
 
   function h(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -306,9 +305,11 @@
       ['#/settings', 'settings', '설정', r.page === 'settings']
     ];
     var hubNav = (window.Hub && Hub.sidebarHtml) ? Hub.sidebarHtml(r.page === 'hub' ? (r.uid || 'all') : '') : '';
-    return '<div class="shell' + (modulesOpen ? ' modules-open' : '') + '">' +
-      '<aside class="sidebar sidebar-left" aria-label="봇 허브">' + brandHtml() +
-        '<nav class="nav-list hub-nav">' + hubNav + '</nav>' +
+    return '<div class="shell">' +
+      '<aside class="sidebar" aria-label="주 메뉴">' + brandHtml() +
+        '<label class="side-search">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 검색" aria-label="모듈 검색" autocomplete="off"></label>' +
+        '<button type="button" class="btn side-edit" data-action="picker">' + icon('plus') + '모듈 추가·배치 편집</button>' +
+        '<nav class="nav-list">' + navHtml() + hubNav + '</nav>' +
         '<div class="sidebar-bottom"><a class="nav-link ' + (r.page === 'settings' ? 'active' : '') + '" href="#/settings" draggable="false">' + icon('settings') + '<span class="nav-text">설정</span></a>' +
           '<div class="profile"><span class="avatar">' + h((p.name || '소').slice(0, 1)) + '</span><div class="profile-copy"><strong>' + h(p.name) + '</strong><small>' + h(p.role) + '</small></div></div></div>' +
       '</aside>' +
@@ -316,14 +317,6 @@
         '<div class="topbar-right"><button type="button" class="icon-btn" data-action="picker" aria-label="모듈 추가·배치 편집">' + icon('search') + '</button><button type="button" class="icon-btn" data-action="edit" aria-label="배치 편집">' + icon('edit') + '</button></div></header>' +
         '<a class="next-bar" id="next-bar" href="#/home" aria-live="polite">' + nextBarHtml() + '</a>' +
         '<main id="main" class="main" tabindex="-1"></main></div>' +
-      '<aside class="sidebar sidebar-right" id="module-menu" aria-label="모듈 메뉴">' +
-        '<div class="side-head"><strong>모듈</strong><button type="button" class="icon-btn modules-close" data-action="modules-close" aria-label="모듈 메뉴 닫기">' + icon('close') + '</button></div>' +
-        '<label class="side-search">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 검색" aria-label="모듈 검색" autocomplete="off"></label>' +
-        '<button type="button" class="btn side-edit" data-action="picker">' + icon('plus') + '모듈 추가·배치 편집</button>' +
-        '<nav class="nav-list">' + navHtml() + '</nav>' +
-      '</aside>' +
-      '<button type="button" class="modules-toggle" data-action="modules-toggle" aria-expanded="' + (modulesOpen ? 'true' : 'false') + '" aria-controls="module-menu">모듈</button>' +
-      '<button type="button" class="modules-backdrop" data-action="modules-close" aria-label="모듈 메뉴 닫기"></button>' +
       '<nav class="mobile-nav" aria-label="모바일 메뉴">' +
         mob.map(function (m) { return '<a href="' + m[0] + '" class="' + (m[3] ? 'active' : '') + '">' + icon(m[1]) + '<span>' + m[2] + '</span></a>'; }).join('') +
       '</nav></div>';
@@ -376,7 +369,7 @@
     return '<div class="heading"><div><h1>오늘의 대시보드</h1><p>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일 · 모듈 ' + items.length + '개 · 이 브라우저에 저장돼요</p></div>' +
       '<div class="heading-actions"><button type="button" class="btn ' + (editing ? 'on' : '') + '" data-action="edit">' + icon('edit') + (editing ? '편집 끝내기' : '배치 편집') + '</button>' +
       '<button type="button" class="btn primary" data-action="picker">' + icon('plus') + '모듈 추가</button></div></div>' +
-      (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌거나 오른쪽 모듈 메뉴의 점 손잡이를 끌어 순서를 바꾸세요. ↑↓ 는 순서, ⤢ 는 반 칸/한 줄, 휴지통은 빼기예요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '');
+      (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌거나 왼쪽 메뉴의 점 손잡이를 끌어 순서를 바꾸세요. ↑↓ 는 순서, ⤢ 는 반 칸/한 줄, 휴지통은 빼기예요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '');
   }
   function footerHtml() {
     return '<footer class="footer"><span>소피의 대시보드 · 몰타 · 서울</span><span>입력은 이 브라우저(localStorage)에만 저장 · 날씨는 Open-Meteo</span></footer>';
@@ -554,7 +547,7 @@
     });
   }
   function bindNavDrag() {
-    var nav = document.querySelector('.sidebar-right .nav-list');
+    var nav = document.querySelector('.sidebar .nav-list');
     if (!nav) return;
     var dragUid = null;
     nav.querySelectorAll('[data-nav-uid]').forEach(function (row) {
@@ -580,7 +573,7 @@
     });
   }
   function bindSideFilter() {
-    var input = document.querySelector('.sidebar-right [data-nav-filter]');
+    var input = document.querySelector('.sidebar [data-nav-filter]');
     if (!input) return;
     input.addEventListener('input', function () {
       var q = input.value.trim().toLowerCase();
@@ -664,16 +657,7 @@
     var b = e.target.closest('[data-action]');
     if (!b || b.tagName === 'INPUT') return;
     var a = b.dataset.action, u = b.dataset.uid, inPicker = b.dataset.in === 'picker', dlg = document.getElementById('modal');
-    if (a === 'modules-toggle') {
-      modulesOpen = !modulesOpen;
-      var shell = document.querySelector('.shell');
-      if (shell) shell.classList.toggle('modules-open', modulesOpen);
-      b.setAttribute('aria-expanded', modulesOpen ? 'true' : 'false');
-    } else if (a === 'modules-close') {
-      modulesOpen = false;
-      var shellClose = document.querySelector('.shell');
-      if (shellClose) shellClose.classList.remove('modules-open');
-    } else if (a === 'picker') openPicker();
+    if (a === 'picker') openPicker();
     else if (a === 'close') dlg.close();
     else if (a === 'add') {
       var pickerOpen = dlg.open && !!dlg.querySelector('[data-picker-search]');

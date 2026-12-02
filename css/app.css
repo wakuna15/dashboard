@@ -1,4 +1,4 @@
-/* 소피의 대시보드 — 왼쪽·오른쪽 사이드바 각 216px, 그 사이에 본문. 모바일은 상단바 + 하단 탭 */
+/* 소피의 대시보드 — 왼쪽 사이드바 216px + 본문. 사이드바는 스크롤되지만 막대는 숨겨요. */
 :root{--primary:#177BFF;--primary-dark:#0F62D6;--primary-light:#5EB1FF;--soft:#EAF3FF;--ink:#1A1A1A;--ink-2:#3D4450;--muted:#5B6472;--bg:#F4F6F9;--line:#E3E7ED;--surface:#fff;--green:#0E7A54;--green-soft:#E6F4EE;--amber:#A86400;--amber-soft:#FFF4E0;--red:#B42318;--red-soft:#FDEDEC;--radius:12px}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -11,22 +11,10 @@ svg{flex:none}
 .skip-link:focus{left:8px}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
-.shell{display:grid;grid-template-columns:216px minmax(0,1fr) 216px;min-height:100dvh;max-width:1480px;margin-inline:auto}
-.sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:14px 12px;background:#fff;border-right:1px solid var(--line)}
-.sidebar-right{border-right:0;border-left:1px solid var(--line)}
-.side-head{display:none}
-.modules-toggle,.modules-backdrop{display:none}
-.sidebar-right .nav-link{min-height:30px;font-size:13px;gap:8px;padding:0 8px}
-.sidebar-right .nav-row .drag-handle{height:30px}
-.sidebar-right .nav-row .nav-link{gap:6px}
-.sidebar-right .nav-group{padding:4px 8px 2px}
-.sidebar-right .side-search{min-height:32px;margin-bottom:4px}
-.sidebar-right .side-edit{min-height:32px;margin-bottom:4px}
-.sidebar-left .brand{padding-bottom:8px}
-.sidebar-left .nav-group{padding:4px 8px 2px}
-.sidebar-left .sidebar-bottom{padding-top:8px}
-.hub-side{gap:1px;padding-bottom:2px}
-.hub-side-link{min-height:0;padding:3px 8px 3px 6px}
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100dvh;max-width:1264px;margin-inline:auto}
+.sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:4px;padding:14px 12px;background:#fff;border-right:1px solid var(--line);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}
+.sidebar::-webkit-scrollbar{width:0;height:0;display:none}
+.sidebar .nav-list{overflow:visible;flex:none;min-height:auto}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;flex:none}
 .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;color:#fff}
 .brand-mark svg{width:20px;height:20px}
@@ -205,16 +193,7 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .weather-emoji-s{font-size:22px;line-height:1.2}
 .stack{display:grid;gap:8px}
 
-@media (min-width:768px) and (max-width:1199px){
-  .shell{grid-template-columns:200px minmax(0,1fr)}
-  .main{padding:20px}
-  .sidebar-right{position:fixed;top:0;right:0;z-index:40;width:216px;transform:translateX(105%);transition:transform .2s ease;box-shadow:none}
-  .shell.modules-open .sidebar-right{transform:none;box-shadow:-12px 0 32px rgba(20,40,80,.16)}
-  .side-head{display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;flex:none}
-  .side-head strong{font-size:14px}
-  .modules-toggle{display:inline-flex;position:fixed;top:12px;right:12px;z-index:30}
-  .shell.modules-open .modules-backdrop{display:block;position:fixed;inset:0;z-index:35;border:0;background:rgba(15,25,40,.35);padding:0}
-}
+@media (min-width:768px) and (max-width:1199px){.shell{grid-template-columns:200px minmax(0,1fr)}.main{padding:20px}}
 @media (max-width:900px){.grid{grid-template-columns:1fr}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767px){
   .shell{display:block}
