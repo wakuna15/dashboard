@@ -188,7 +188,7 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .weather-now{display:flex;align-items:center;gap:14px}
 .weather-temp{font-size:40px;font-weight:800;letter-spacing:-.04em;line-height:1}
 .weather-emoji{font-size:40px;line-height:1}
-.days{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .days .day{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13px}
 .weather-emoji-s{font-size:22px;line-height:1.2}
 .stack{display:grid;gap:8px}

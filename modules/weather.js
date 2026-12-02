@@ -97,7 +97,7 @@
     var w = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon +
       '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max' +
-      '&timezone=' + tz + '&forecast_days=3';
+      '&timezone=' + tz + '&forecast_days=2';
     var a = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + p.lat + '&longitude=' + p.lon +
       '&current=pm10,pm2_5&timezone=' + tz;
     var pending = Promise.all([
@@ -130,9 +130,10 @@
     var pm25 = air && air.pm2_5 != null ? Math.round(air.pm2_5) : null;
     var g10 = pm10 != null ? grade(pm10, 'pm10') : null;
     var g25 = pm25 != null ? grade(pm25, 'pm25') : null;
-    var days = [0, 1, 2].map(function (i) {
+    var days = [0, 1].map(function (i) {
+      if (!daily.time || !daily.time[i]) return '';
       return '<div class="day"><b>' + dayName(daily.time[i], place.tz) + '</b><span class="weather-emoji-s">' + code(daily.weather_code[i])[0] + '</span>' +
-        Math.round(daily.temperature_2m_min[i]) + '° / ' + Math.round(daily.temperature_2m_max[i]) + '°<span class="muted">☔ ' + (daily.precipitation_probability_max[i] || 0) + '%</span></div>';
+        Math.round(daily.temperature_2m_min[i]) + '° / ' + Math.round(daily.temperature_2m_max[i]) + '°</div>';
     }).join('');
     var airHtml = (g10 || g25)
       ? ((g10 ? '미세먼지 <span class="chip ' + g10.c + '">' + g10.n + ' ' + Math.round(pm10) + '</span> ' : '') +
@@ -142,7 +143,7 @@
       '<div class="weather-now"><span class="weather-emoji" aria-hidden="true">' + wc[0] + '</span><div><div class="weather-temp">' + Math.round(cur.temperature_2m) + '°</div><div class="small muted">' + wc[1] + '</div></div></div>' +
       '<p class="small" style="margin-top:10px;line-height:1.7">체감 ' + Math.round(cur.apparent_temperature) + '° · 습도 ' + Math.round(cur.relative_humidity_2m) + '% · 바람 ' + Math.round(cur.wind_speed_10m) + 'km/h<br>' + airHtml + '</p>' +
       '<p class="weather-tip">' + h(advice(cur, daily, pm25, pm10)) + '</p>' +
-      '<div class="days" aria-label="' + h(place.label) + ' 3일 예보">' + days + '</div></div>';
+      '<div class="days" aria-label="' + h(place.label) + ' 오늘·내일">' + days + '</div></div>';
   }
 
   window.WeatherService = {
@@ -159,7 +160,7 @@
     title: '날씨',
     icon: 'sun',
     size: 'full',
-    description: '몰타와 서울의 지금 기온, 체감·습도·바람, 미세먼지, 옷차림 한마디, 3일 예보. Open-Meteo, 키 없음.',
+    description: '몰타와 서울의 지금 기온, 체감·습도·바람, 미세먼지, 옷차림 한마디, 오늘·내일. Open-Meteo, 키 없음.',
     settings: [
       { key: 'placeA', label: '첫 번째 지역', type: 'select', default: 'valletta', options: placeOptions, help: '직접 입력을 고르면 아래 위도·경도를 써요.' },
       { key: 'customALabel', label: '첫 번째 지역 이름 (직접 입력)', type: 'text', placeholder: '예: 발레타' },
