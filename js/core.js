@@ -167,7 +167,46 @@
       }
       s.adviceTopApplied = true;
     }
+    ensureConfiguredModules(s);
     return s;
+  }
+  function ensureConfiguredModules(s) {
+    s.menu = s.menu || {};
+    s.menu.seen = s.menu.seen || {};
+    s.menu.hidden = s.menu.hidden || {};
+    s.menu.dismissed = s.menu.dismissed || {};
+    s.menu.favorites = s.menu.favorites || { modules: {}, bots: {} };
+    var present = {};
+    s.layout.forEach(function (it) {
+      if (it && it.type) present[it.type] = true;
+    });
+    (CFG.modules || []).forEach(function (m) {
+      if (!m || m.on === false || present[m.id] || s.menu.dismissed[m.id] || s.menu.seen[m.id]) return;
+      var card = { uid: m.id, type: m.id, size: m.size || 'full' };
+      if (m.id === 'advice') {
+        var sumAt = s.layout.findIndex(function (it) { return it && it.type === 'summary'; });
+        if (sumAt >= 0) s.layout.splice(sumAt + 1, 0, card);
+        else s.layout.unshift(card);
+      } else s.layout.push(card);
+      present[m.id] = true;
+      delete s.menu.hidden[card.uid];
+    });
+    if (!s.adviceEnsured) {
+      if (!present.advice && !s.menu.dismissed.advice) {
+        var card = { uid: 'advice', type: 'advice', size: 'full' };
+        var sumAt = s.layout.findIndex(function (it) { return it && it.type === 'summary'; });
+        if (sumAt >= 0) s.layout.splice(sumAt + 1, 0, card);
+        else s.layout.unshift(card);
+        present.advice = true;
+      }
+      Object.keys(s.menu.hidden).forEach(function (uid) {
+        var match = false;
+        s.layout.forEach(function (it) { if (it && it.uid === uid && it.type === 'advice') match = true; });
+        if (uid === 'advice' || match) delete s.menu.hidden[uid];
+      });
+      s.adviceEnsured = true;
+    }
+    s.layout.forEach(function (it) { if (it && it.type) s.menu.seen[it.type] = true; });
   }
   function persist() {
     try {
@@ -230,6 +269,8 @@
     state.menu.favorites.modules = state.menu.favorites.modules || {};
     state.menu.favorites.bots = state.menu.favorites.bots || {};
     state.menu.hidden = state.menu.hidden || {};
+    state.menu.dismissed = state.menu.dismissed || {};
+    state.menu.seen = state.menu.seen || {};
     return state.menu;
   }
   function isFav(kind, id) { return !!menuBag().favorites[kind][id]; }
@@ -604,6 +645,8 @@
     state.layout = state.layout.filter(function (i) { return i.uid !== u; });
     delete state.data[u];
     delete state.settings[u];
+    menuBag().dismissed[item.type] = true;
+    delete menuBag().hidden[u];
     persist();
     toast('모듈을 뺐어요');
     return true;
