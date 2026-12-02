@@ -5,7 +5,7 @@
     { name: '레이 달리오', field: '원칙·경제', key: 'dalio' },
     { name: '제프 베이조스', field: '사업·장기적 사고', key: 'bezos' },
     { name: '로버트 기요사키', field: '부동산', key: 'kiyosaki' },
-    { name: '사이먼 사이넌', field: '브랜딩', key: 'sinek' },
+    { name: '사이먼 사이넥', field: '브랜딩', key: 'sinek' },
     { name: '게리 바이너척', field: '콘텐츠', key: 'gary' },
     { name: '법륜스님', field: '마음', key: 'pomnyun' },
     { name: '브레네 브라운', field: '용기', key: 'brene' }
