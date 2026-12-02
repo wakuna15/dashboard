@@ -196,4 +196,31 @@
       paint(false);
     }
   });
+
+  window.NewsFeed = {
+    count: function () {
+      var n = 0, k;
+      for (k in cache) if (cache[k] && cache[k].result && cache[k].result.items) n += cache[k].result.items.length;
+      return n;
+    },
+    items: function () {
+      var out = [], k;
+      for (k in cache) {
+        var hit = cache[k];
+        if (!hit || !hit.result || !hit.result.items) continue;
+        hit.result.items.forEach(function (it) {
+          out.push({ title: it.title, link: it.link, source: hit.result.source });
+        });
+      }
+      return out;
+    },
+    ensure: function () {
+      return Promise.all(TABS.map(function (t) {
+        return loadTab(t).then(function (res) {
+          cache[t.id] = { at: Date.now(), result: res };
+          return res;
+        }).catch(function () { return null; });
+      }));
+    }
+  };
 })();

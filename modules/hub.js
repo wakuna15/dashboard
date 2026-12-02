@@ -70,29 +70,33 @@
 
   function entryId(e, i) { return e.id || (e.bot + '-' + (e.date || i)); }
 
+  var BOT_TONE = { jani: 'blue', auction: 'green', english: 'orange', stock: 'purple', food: 'red', 'malta-news': 'teal', realty: 'blue', travel: 'green', blog: 'pink', 'kr-news': 'orange', 'kim-shorts': 'purple' };
+  var BOT_ICON = { jani: 'calendar', auction: 'auction', english: 'note', stock: 'flag', food: 'sun', 'malta-news': 'news', realty: 'grid', travel: 'external', blog: 'edit', 'kr-news': 'news', 'kim-shorts': 'clock' };
+
   function sidebarHtml(activeId) {
     var active = normBot(activeId);
-    var head = '<div class="nav-group">내 봇 허브</div>';
+    var head = '<div class="side-section"><span>내 봇</span></div>';
     if (!cache) {
       return '<div class="hub-side" data-hub-side>' + head +
         '<p class="small muted" style="padding:4px 10px">' + (failed ? '허브를 불러오지 못했어요.' : '기록을 불러오고 있어요…') + '</p></div>';
     }
     var bots = botsOf(cache);
-    var entries = entriesOf(cache);
-    var counts = countMap(entries);
-    var all = overview(cache);
-    function item(id, name, summary, count, href) {
-      var on = active === id;
-      return '<a class="hub-side-link' + (on ? ' active' : '') + '" draggable="false" href="' + href + '"' +
-        (on ? ' aria-current="page"' : '') + '>' +
-        '<span class="hub-side-top">' + icon('bot') + '<span class="nav-text">' + h(name) + '</span><span class="nav-badge">' + count + '</span></span>' +
-        '<span class="hub-side-sum">' + h(oneLine(summary) || '한 줄 요약이 없어요. (예시)') + '</span></a>';
-    }
-    var html = item('all', all.name, all.summary, entries.length, '#/hub');
+    var counts = countMap(entriesOf(cache));
+    var fav = [], rest = [];
     bots.forEach(function (b) {
-      html += item(b.id, b.name, b.summary, counts[b.id] || 0, '#/hub/' + encodeURIComponent(b.id));
+      (window.Dashboard && Dashboard.sideFav && Dashboard.sideFav('bots', b.id) ? fav : rest).push(b);
     });
-    return '<div class="hub-side" data-hub-side>' + head + html + '</div>';
+    function row(b) {
+      var on = active === b.id;
+      var tone = BOT_TONE[b.id] || 'slate';
+      var starred = window.Dashboard && Dashboard.sideFav && Dashboard.sideFav('bots', b.id);
+      return '<div class="side-row' + (on ? ' active' : '') + '" data-menu-label="' + h(b.name) + '">' +
+        '<a class="side-link" draggable="false" href="#/hub/' + encodeURIComponent(b.id) + '"' + (on ? ' aria-current="page"' : '') + '>' +
+        '<span class="tone tone-' + tone + '">' + icon(BOT_ICON[b.id] || 'bot') + '</span><span class="nav-text">' + h(b.name) + '</span></a>' +
+        '<span class="side-count">' + (counts[b.id] || 0) + '</span>' +
+        '<button type="button" class="star-btn' + (starred ? ' on' : '') + '" data-action="fav-bot" data-id="' + h(b.id) + '" aria-pressed="' + (starred ? 'true' : 'false') + '" aria-label="즐겨찾기">' + icon('star') + '</button></div>';
+    }
+    return '<div class="hub-side" data-hub-side>' + head + fav.concat(rest).map(row).join('') + '</div>';
   }
 
   function renderMain(el, botId) {
@@ -202,6 +206,14 @@
   window.Hub = {
     sidebarHtml: sidebarHtml,
     renderMain: renderMain,
+    searchEntries: function () {
+      if (!cache) return [];
+      var names = {};
+      botsOf(cache).forEach(function (b) { names[b.id] = b.name; });
+      return entriesOf(cache).map(function (e) {
+        return { bot: e.bot, name: names[e.bot] || e.bot, title: e.title || '', summary: e.summary || '', date: e.date || '' };
+      });
+    },
     prefetch: function () {
       return loadHub(false).then(function () { return cache; }).catch(function () { return null; });
     }
