@@ -292,12 +292,20 @@
     return state.layout.filter(function (i) { return registry[i.type] && !isHiddenMod(i.uid); });
   }
   function moduleTone(type) {
+    if (window.Hub && Hub.toneFor) {
+      var botTone = Hub.toneFor(type);
+      if (botTone) return botTone;
+    }
     return ({
       summary: 'blue', advice: 'purple', weather: 'orange', routine: 'green', news: 'red',
       calendar: 'blue', schedule: 'teal', braindump: 'pink', projects: 'pink', auction: 'red'
     })[type] || 'slate';
   }
   function moduleCountLabel(item) {
+    if (window.Hub && Hub.countFor) {
+      var botCount = Hub.countFor(item.type);
+      if (botCount != null) return botCount ? String(botCount) : '';
+    }
     var d = state.data[item.uid] || {};
     if (item.type === 'routine') {
       var weekend = new Date().getDay() === 0 || new Date().getDay() === 6;
@@ -351,7 +359,7 @@
         (menuEdit ? '<span class="drag-handle" data-drag-handle draggable="true" title="끌어서 순서 변경" aria-label="' + h(itemTitle(item)) + ' 순서 변경">' + icon('drag') + '</span>' : '') +
         '<a class="side-link" draggable="false" href="#/m/' + h(item.uid) + '"' + (on ? ' aria-current="page"' : '') + '>' +
         '<span class="tone tone-' + moduleTone(item.type) + '">' + icon(def.icon) + '</span><span class="nav-text">' + h(itemTitle(item)) + '</span></a>' +
-        (count ? '<span class="side-count">' + h(count) + '</span>' : '') +
+        (count || item.type.indexOf('bot-') === 0 ? '<span class="side-count"' + (item.type.indexOf('bot-') === 0 ? ' data-bot-count="' + h(item.type) + '"' : '') + '>' + h(count) + '</span>' : '') +
         starBtn('module', item.uid, isFav('modules', item.uid)) +
         (menuEdit ? '<button type="button" class="star-btn" data-action="hide-module" data-id="' + h(item.uid) + '" aria-label="' + (isHiddenMod(item.uid) ? '다시 보이기' : '메뉴에서 숨기기') + '">' + icon(isHiddenMod(item.uid) ? 'plus' : 'close') + '</button>' : '') +
         '</div>';
@@ -437,16 +445,15 @@
       [first('weather'), 'sun', '날씨', onType('weather')],
       [first('routine'), 'routine', '루틴', onType('routine')],
       [first('calendar'), 'calendar', '일정', onType('calendar')],
-      ['#/hub', 'bot', '허브', r.page === 'hub'],
+      ['#/m/bot-jani', 'bot', '자니', onType('bot-jani')],
       ['#/settings', 'settings', '설정', r.page === 'settings']
     ];
-    var hubNav = (window.Hub && Hub.sidebarHtml) ? Hub.sidebarHtml(r.page === 'hub' ? (r.uid || 'all') : '') : '';
     var kbd = (navigator.platform || '').indexOf('Mac') >= 0 ? '⌘K' : 'Ctrl K';
     return '<div class="shell">' +
       '<aside class="sidebar" aria-label="주 메뉴">' + brandHtml() +
         '<label class="side-find">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 찾기·이동" aria-label="모듈 찾기·이동" autocomplete="off"><kbd>' + kbd + '</kbd></label>' +
         '<button type="button" class="side-pill" data-action="scope-search">대화·뉴스 전체 검색</button>' +
-        '<nav class="nav-list">' + navHtml() + hubNav + '</nav>' +
+        '<nav class="nav-list">' + navHtml() + '</nav>' +
         '<div class="sidebar-bottom">' +
           '<button type="button" class="side-link side-tool" data-action="backup-menu"><span class="tone tone-slate">' + icon('settings') + '</span><span class="nav-text">설정·백업</span></button>' +
           '<button type="button" class="side-link side-tool" data-action="scope-info"><span class="tone tone-slate">' + icon('info') + '</span><span class="nav-text">담은 범위·갱신</span></button>' +
@@ -477,7 +484,7 @@
     var tools = '<span class="drag-handle card-grip" data-drag-handle title="끌어서 순서 변경" aria-label="' + h(itemTitle(item)) + ' 순서 변경">' + icon('drag') + '</span>' +
       editButtons(item, true) + gear +
       (single ? '' : '<a class="icon-btn" href="#/m/' + h(item.uid) + '" aria-label="크게 보기" title="크게 보기">' + icon('external') + '</a>');
-    return '<section class="card pad mod size-' + (single ? 'full' : h(item.size || def.size)) + '" data-mod="' + h(item.uid) + '" data-type="' + h(item.type) + '" aria-labelledby="t-' + h(item.uid) + '">' +
+    return '<section class="card pad mod size-' + (single ? 'full' : h(item.size || def.size)) + '" data-mod="' + h(item.uid) + '" data-type="' + h(item.type) + '" data-single="' + (single ? '1' : '0') + '" aria-labelledby="t-' + h(item.uid) + '">' +
       '<div class="card-title"><h2 id="t-' + h(item.uid) + '">' + icon(def.icon) + '<span>' + h(itemTitle(item)) + '</span></h2><div class="card-tools">' + tools + '</div></div>' +
       '<div class="mod-body"></div></section>';
   }
@@ -505,20 +512,20 @@
 
   function headingHtml() {
     var now = new Date(), days = ['일', '월', '화', '수', '목', '금', '토'];
-    var items = visibleLayout();
-    return '<div class="heading"><div><h1>오늘의 대시보드</h1><p>' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일 · 모듈 ' + items.length + '개 · 이 브라우저에 저장돼요</p></div>' +
-      '<div class="heading-actions"><button type="button" class="btn ' + (editing ? 'on' : '') + '" data-action="edit">' + icon('edit') + (editing ? '편집 끝내기' : '배치 편집') + '</button>' +
-      '<button type="button" class="btn primary" data-action="picker">' + icon('plus') + '모듈 추가</button></div></div>' +
-      (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌거나 왼쪽 메뉴의 점 손잡이를 끌어 순서를 바꾸세요. ↑↓ 는 순서, ⤢ 는 반 칸/한 줄, 휴지통은 빼기예요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '');
+    return '<div class="g-hero"><p class="g-hello">소피 님, 안녕하세요</p><p class="g-date">' + now.getFullYear() + '년 ' + (now.getMonth() + 1) + '월 ' + now.getDate() + '일 ' + days[now.getDay()] + '요일</p>' +
+      '<form class="g-search" data-form="home-search">' + icon('search') + '<input type="search" name="q" placeholder="모듈, 대화, 뉴스 검색" aria-label="모듈, 대화, 뉴스 검색" autocomplete="off"></form>' +
+      '<div class="g-actions"><button type="button" class="btn ' + (editing ? 'on' : '') + '" data-action="edit">' + icon('edit') + (editing ? '편집 끝내기' : '배치 편집') + '</button>' +
+      '<button type="button" class="btn" data-action="picker">' + icon('plus') + '모듈 추가</button></div>' +
+      (editing ? '<p class="data-note">카드를 끌거나 왼쪽 메뉴의 편집에서 순서를 바꾸세요. 놓은 순서는 이 브라우저에 저장돼요.</p>' : '') + '</div>';
   }
   function footerHtml() {
     return '<footer class="footer"><span>소피의 대시보드 · 몰타 · 서울</span><span>입력은 이 브라우저(localStorage)에만 저장 · 날씨는 Open-Meteo</span></footer>';
   }
   function homeHtml() {
     var items = visibleLayout();
-    var pieces = [];
+    var pieces = [headingHtml()];
     var gridBuf = [];
-    var headingDone = false;
+    var headingDone = true;
     function flush() {
       if (!gridBuf.length) return;
       pieces.push('<div class="grid">' + gridBuf.join('') + '</div>');
@@ -589,10 +596,9 @@
       main.innerHTML = settingsHtml();
       document.title = '설정 · ' + (CFG.siteName || '소피');
     } else if (r.page === 'hub') {
-      main.innerHTML = '<div id="hub-root"></div>' + footerHtml();
-      if (window.Hub && Hub.renderMain) Hub.renderMain(document.getElementById('hub-root'), r.uid || 'all');
-      else document.getElementById('hub-root').innerHTML = '<p class="empty">봇 허브를 불러오지 못했어요.</p>';
-      document.title = '내 봇 허브 · ' + (CFG.siteName || '소피');
+      var hubHref = window.Hub && Hub.hrefForName ? Hub.hrefForName(r.uid && r.uid !== 'all' ? r.uid : '') : '#/home';
+      location.replace(hubHref || '#/home');
+      return;
     } else if (r.page === 'm') {
       var item = state.layout.find(function (i) { return i.uid === r.uid && registry[i.type]; });
       if (!item) { location.replace('#/home'); return; }
@@ -846,19 +852,27 @@
     }).slice(0, 12);
     var box = dlg.querySelector('[data-scope-results]');
     if (!box) return;
+    var moduleHits = visibleLayout().filter(function (item) {
+      if (!query) return false;
+      return itemTitle(item).toLowerCase().indexOf(query) >= 0;
+    }).slice(0, 8);
     box.innerHTML =
+      '<h3>모듈</h3>' + (moduleHits.length ? '<ul class="list">' + moduleHits.map(function (item) {
+        return '<li><a class="grow" href="#/m/' + h(item.uid) + '"><strong>' + h(itemTitle(item)) + '</strong></a></li>';
+      }).join('') + '</ul>' : '<p class="small muted">맞는 모듈이 없어요.</p>') +
       '<h3>봇 기록</h3>' + (hubHits.length ? '<ul class="list">' + hubHits.map(function (e) {
-        return '<li><a class="grow" href="#/hub/' + encodeURIComponent(e.bot) + '"><strong>' + h(e.title) + '</strong><small class="muted"> ' + h(e.name) + (e.date ? ' · ' + h(e.date) : '') + '</small></a></li>';
+        var href = window.Hub && Hub.hrefForName ? Hub.hrefForName(e.bot) : '#/home';
+        return '<li><a class="grow" href="' + href + '"><strong>' + h(e.title) + '</strong><small class="muted"> ' + h(e.name) + (e.date ? ' · ' + h(e.date) : '') + '</small></a></li>';
       }).join('') + '</ul>' : '<p class="small muted">맞는 봇 기록이 없어요.</p>') +
       '<h3>뉴스 헤드라인</h3>' + (newsHits.length ? '<ul class="list">' + newsHits.map(function (e) {
         var url = safeUrl(e.link);
         return '<li><span class="grow">' + (url ? '<a href="' + h(url) + '" target="_blank" rel="noopener noreferrer">' + h(e.title) + '</a>' : h(e.title)) + '<small class="muted"> ' + h(e.source || '') + '</small></span></li>';
       }).join('') + '</ul>' : '<p class="small muted">불러온 헤드라인 중 맞는 것이 없어요.</p>');
   }
-  function openScopeSearch() {
+  function openScopeSearch(initial) {
     var dlg = document.getElementById('modal');
-    dlg.innerHTML = '<div class="modal-head"><h2 id="modal-title">대화·뉴스 전체 검색</h2><button type="button" class="icon-btn" data-action="close" aria-label="닫기">' + icon('close') + '</button></div><div class="modal-body">' +
-      '<input type="search" data-scope-q placeholder="봇 기록, 뉴스 제목" aria-label="대화·뉴스 검색" autocomplete="off">' +
+    dlg.innerHTML = '<div class="modal-head"><h2 id="modal-title">모듈·대화·뉴스 검색</h2><button type="button" class="icon-btn" data-action="close" aria-label="닫기">' + icon('close') + '</button></div><div class="modal-body">' +
+      '<input type="search" data-scope-q placeholder="모듈, 봇 기록, 뉴스 제목" aria-label="모듈·대화·뉴스 검색" autocomplete="off" value="' + h(initial || '') + '">' +
       '<div data-scope-results><p class="small muted">검색어를 입력하세요.</p></div></div>';
     if (!dlg.open) dlg.showModal();
     var input = dlg.querySelector('[data-scope-q]');
@@ -866,11 +880,10 @@
     function run() { drawScopeResults(dlg, input.value); }
     input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 120); });
     input.focus();
+    if (initial) run();
     var ready = window.Hub && Hub.prefetch ? Hub.prefetch() : Promise.resolve();
     var news = window.NewsFeed && NewsFeed.ensure ? NewsFeed.ensure() : Promise.resolve();
-    Promise.all([ready, news]).then(function () {
-      if (dlg.open) { drawScopeResults(dlg, input.value); render(); }
-    });
+    Promise.all([ready, news]).then(function () { if (dlg.open) drawScopeResults(dlg, input.value); });
   }
 
   function onClick(e) {
@@ -937,7 +950,9 @@
     e.preventDefault();
     var fd = new FormData(f), obj = {};
     fd.forEach(function (v, k) { obj[k] = typeof v === 'string' ? v.trim() : v; });
-    if (f.dataset.form === 'profile') {
+    if (f.dataset.form === 'home-search') {
+      openScopeSearch(obj.q || '');
+    } else if (f.dataset.form === 'profile') {
       state.profile = { name: obj.name || '소피', role: obj.role || '' };
       persist();
       render();
@@ -1027,12 +1042,13 @@
     render();
     if (window.Hub && Hub.prefetch) {
       Hub.prefetch().then(function () {
-        var r = route();
-        var active = r.page === 'hub' ? (r.uid || 'all') : '';
-        var side = document.querySelector('[data-hub-side]');
-        if (side && Hub.sidebarHtml) side.outerHTML = Hub.sidebarHtml(active);
-        var root = document.getElementById('hub-root');
-        if (root && Hub.renderMain) Hub.renderMain(root, r.uid || 'all');
+        document.querySelectorAll('[data-bot-count]').forEach(function (node) {
+          var n = Hub.countFor(node.getAttribute('data-bot-count'));
+          node.textContent = n ? String(n) : '';
+        });
+        if (state) state.layout.forEach(function (it) {
+          if (it.type && it.type.indexOf('bot-') === 0 && registry[it.type]) renderCard(it);
+        });
       });
     }
     setInterval(renderNextBar, 60 * 1000);

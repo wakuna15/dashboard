@@ -27,6 +27,17 @@ window.DASHBOARD_CONFIG = {
     { id: 'schedule', on: true, size: 'half' },
     { id: 'braindump', on: true, size: 'full' },
     { id: 'projects', on: true, size: 'full' },
-    { id: 'auction', on: true, size: 'full' }
+    { id: 'auction', on: true, size: 'full' },
+    { id: 'bot-jani', on: true, size: 'half' },
+    { id: 'bot-auction', on: true, size: 'half' },
+    { id: 'bot-english', on: true, size: 'half' },
+    { id: 'bot-stocks', on: true, size: 'half' },
+    { id: 'bot-food', on: true, size: 'half' },
+    { id: 'bot-malta', on: true, size: 'half' },
+    { id: 'bot-realty', on: true, size: 'half' },
+    { id: 'bot-travel', on: true, size: 'half' },
+    { id: 'bot-blog', on: true, size: 'half' },
+    { id: 'bot-korea', on: true, size: 'half' },
+    { id: 'bot-shorts', on: true, size: 'half' }
   ]
 };

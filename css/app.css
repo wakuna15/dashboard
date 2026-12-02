@@ -11,7 +11,7 @@ svg{flex:none}
 .skip-link:focus{left:8px}
 :focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 
-.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100dvh;max-width:1320px;margin-inline:auto}
+.shell{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100dvh;width:100%;max-width:none;margin:0}
 .sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:2px;padding:16px 12px 14px;background:#fff;border-right:1px solid #E6EAF0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}
 .sidebar::-webkit-scrollbar{width:0;height:0;display:none}
 .sidebar .nav-list{overflow:visible;flex:none;min-height:auto;gap:1px}
@@ -81,7 +81,7 @@ kbd{font-family:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--li
 .avatar{width:34px;height:34px;border-radius:50%;background:var(--soft);color:var(--primary-dark);display:grid;place-items:center;font-weight:800}
 .workspace{min-width:0}
 .topbar{display:none}
-.main{width:100%;max-width:1048px;margin:0 auto;padding:24px}
+.main{width:100%;max-width:1040px;margin:0 auto;padding:12px 28px 72px}
 .main:focus{outline:none}
 .mobile-nav{display:none}
 .icon-btn{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:var(--ink-2);cursor:pointer}
@@ -113,8 +113,17 @@ kbd{font-family:inherit;font-size:11px;padding:1px 5px;border:1px solid var(--li
 .text-link{color:var(--primary-dark);font-weight:700;font-size:13px}
 .text-link:hover{text-decoration:underline}
 
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch}
-.card{min-width:0;background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.card{min-width:0;background:#fff;border:1px solid #e8eaed;border-radius:16px;box-shadow:0 1px 2px rgba(60,64,67,.08),0 2px 8px rgba(60,64,67,.06)}
+.g-hero{text-align:center;padding:36px 8px 8px}
+.g-hello{font-size:40px;font-weight:500;letter-spacing:-.04em;color:#202124;line-height:1.2}
+.g-date{margin-top:8px;font-size:16px;color:#5f6368}
+.g-search{display:flex;align-items:center;gap:12px;width:min(720px,100%);margin:22px auto 0;min-height:56px;padding:0 22px;background:#fff;border:1px solid transparent;border-radius:28px;box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.g-search svg{width:20px;height:20px;color:#9aa0a6}
+.g-search input[type="search"]{flex:1;border:0;background:transparent;min-height:52px;padding:0;font-size:16px;box-shadow:none}
+.g-search input[type="search"]:focus{outline:none;border:0}
+.g-search:focus-within{box-shadow:0 1px 6px rgba(32,33,36,.28)}
+.g-actions{display:flex;justify-content:center;gap:8px;margin-top:16px}
 .card.pad{padding:16px}
 .mod{display:flex;flex-direction:column;min-height:120px}
 .card.mod{height:100%}
@@ -247,6 +256,8 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 @media (min-width:768px) and (max-width:1199px){.shell{grid-template-columns:200px minmax(0,1fr)}.main{padding:20px}}
 @media (max-width:900px){.grid{grid-template-columns:1fr}.metric-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:767px){
+  .g-hello{font-size:28px}
+  .g-search{min-height:48px;border-radius:24px;padding:0 14px}
   .shell{display:block}
   .sidebar{display:none}
   .topbar{display:flex;position:sticky;top:0;z-index:20;height:56px;align-items:center;justify-content:space-between;padding:0 12px 0 16px;background:#fff;border-bottom:1px solid var(--line)}
@@ -296,6 +307,10 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .range-row{display:flex;align-items:center;gap:8px}
 .range-row input[type=range]{flex:1;width:auto;min-height:0;padding:0;border:0}
 .hub-side{display:flex;flex-direction:column;gap:1px;padding-bottom:4px}
+.bot-mini{list-style:none;margin:8px 0 0;padding:0}
+.bot-mini li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #EEF1F5;font-size:13px}
+.bot-mini li:last-child{border-bottom:0}
+.bot-mini time{color:var(--muted);font-size:12px;flex:none}
 .hub-head{margin-bottom:12px}
 .hub-lead{margin-top:6px;font-size:14px;line-height:1.6;color:var(--ink-2)}
 .hub-dates{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 12px}
