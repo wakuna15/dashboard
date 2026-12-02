@@ -191,6 +191,20 @@ details.fold summary{font-size:13px;color:var(--primary-dark);font-weight:700;cu
 .days{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 .days .day{display:flex;flex-direction:column;gap:2px;align-items:center;text-align:center;border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:13px}
 .weather-emoji-s{font-size:22px;line-height:1.2}
+.advice-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.advice-name{font-size:15px;font-weight:800}
+.advice-title{margin-top:8px;font-size:18px;font-weight:800;letter-spacing:-.03em;line-height:1.4}
+.advice-body{margin-top:8px;font-size:15px;line-height:1.7;color:var(--ink-2)}
+.advice-action{margin-top:12px;padding:10px 12px;background:#F8FAFC;border:1px solid var(--line);border-radius:10px;font-size:14px;line-height:1.55}
+.advice-action span{display:block;margin-bottom:2px;font-size:12px;font-weight:800;color:var(--primary-dark)}
+.advice-chip.advice-buffett{background:#EAF3FF;color:#0F62D6}
+.advice-chip.advice-dalio{background:#E6F4EE;color:#0E7A54}
+.advice-chip.advice-bezos{background:#FFF4E0;color:#A86400}
+.advice-chip.advice-kiyosaki{background:#F3E8FD;color:#7134A5}
+.advice-chip.advice-sinek{background:#E7F6F8;color:#0E7490}
+.advice-chip.advice-gary{background:#FDEDEC;color:#B42318}
+.advice-chip.advice-pomnyun{background:#EEF6E8;color:#3F6B2A}
+.advice-chip.advice-brene{background:#FFF0E6;color:#9A4D1C}
 .stack{display:grid;gap:8px}
 
 @media (min-width:768px) and (max-width:1199px){.shell{grid-template-columns:200px minmax(0,1fr)}.main{padding:20px}}

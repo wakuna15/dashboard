@@ -21,6 +21,7 @@ python3 -m http.server 47321
 | 모듈 | 파일 | 하는 일 |
 |---|---|---|
 | 오늘의 요약 | `modules/summary.js` | 기온 4칸 중 둘, 루틴, 오늘 일정, 두 도시 시계 |
+| 오늘의 조언 | `modules/advice.js` | `data/advice.json` 의 오늘의 조언. 요약 칸 바로 아래. 인물 관점을 참고한 AI 조언 |
 | 날씨 | `modules/weather.js` | 발레타·서울 현재 날씨, 체감·습도·바람, PM10/PM2.5, 우산·겉옷·마스크·일교차, 오늘·내일 |
 | 하루 루틴·할 일 | `modules/routine.js` | 시간이 있는 체크리스트. 지금 시간 블록은 연한 파랑 |
 | 뉴스 | `modules/news.js` | 부동산 / 국장 / 미장 헤드라인과 링크 |

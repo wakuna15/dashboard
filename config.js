@@ -19,6 +19,7 @@ window.DASHBOARD_CONFIG = {
 
   modules: [
     { id: 'summary', on: true, size: 'full' },
+    { id: 'advice', on: true, size: 'full' },
     { id: 'weather', on: true, size: 'full', settings: { placeA: 'valletta', placeB: 'seoul' } },
     { id: 'routine', on: true, size: 'half' },
     { id: 'news', on: true, size: 'half' },

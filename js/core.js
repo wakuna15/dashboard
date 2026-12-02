@@ -37,6 +37,7 @@
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
     note: '<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/>',
+    quote: '<path d="M8 17c-2-1-3-3-3-5a3 3 0 0 1 3-3V6c-3 0-5 2-5 5 0 3 2 5 5 6zm9 0c-2-1-3-3-3-5a3 3 0 0 1 3-3V6c-3 0-5 2-5 5 0 3 2 5 5 6z"/>',
     settings: '<path d="m9 3 1-1h4l1 1 .5 2 2 1.2 2.1-.6 1.4 2.4-.6 1.9v2.3l.6 1.8-1.4 2.5-2.1-.5-2 1.2-.5 2-1 1h-4l-1-1-.5-2-2-1.2-2.1.5L3 13.1l.6-1.8V9L3 7.1l1.4-2.4 2.1.6 2-1.2z"/><circle cx="12" cy="10.5" r="3"/>',
     search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
     plus: '<path d="M12 5v14M5 12h14"/>',
@@ -148,6 +149,21 @@
         else s.layout.push(dump);
       }
       s.brainDumpApplied = true;
+    }
+    if (!s.adviceTopApplied) {
+      var advAt = s.layout.findIndex(function (it) { return it.type === 'advice'; });
+      var sumAt = s.layout.findIndex(function (it) { return it.type === 'summary'; });
+      if (advAt < 0) {
+        var adviceCard = { uid: 'advice', type: 'advice', size: 'full' };
+        if (sumAt >= 0) s.layout.splice(sumAt + 1, 0, adviceCard);
+        else s.layout.unshift(adviceCard);
+      } else if (sumAt >= 0 && advAt !== sumAt + 1) {
+        var adviceMoved = s.layout.splice(advAt, 1)[0];
+        adviceMoved.size = 'full';
+        sumAt = s.layout.findIndex(function (it) { return it.type === 'summary'; });
+        s.layout.splice(sumAt + 1, 0, adviceMoved);
+      }
+      s.adviceTopApplied = true;
     }
     return s;
   }
@@ -388,7 +404,11 @@
       if (item.type === 'summary') {
         flush();
         pieces.push(summarySection(item));
-        if (!headingDone) { pieces.push(headingHtml()); headingDone = true; }
+      } else if (!headingDone && item.type === 'advice') {
+        flush();
+        pieces.push('<div class="grid">' + cardHtml(item, false) + '</div>');
+        pieces.push(headingHtml());
+        headingDone = true;
       } else {
         if (!headingDone) { pieces.push(headingHtml()); headingDone = true; }
         gridBuf.push(cardHtml(item, false));
