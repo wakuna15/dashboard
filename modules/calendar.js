@@ -81,7 +81,7 @@
     id: 'calendar',
     title: '캘린더',
     icon: 'calendar',
-    size: 'full',
+    size: 'half',
     description: '월요일에 시작하는 월간 달력. 날짜를 눌러 일정을 추가하고, 구글 캘린더와 .ics 도 붙일 수 있어요.',
     settings: [
       { key: 'embed', label: '구글 캘린더 삽입 주소', type: 'text', placeholder: 'https://calendar.google.com/calendar/embed?src=…', help: '삽입 코드 전체, embed 주소, 캘린더 ID, 공개 iCal 주소 중 하나를 넣으세요. 화면은 월간 보기로 열려요.' }
@@ -126,19 +126,21 @@
         WEEKDAYS.map(function (w, i) { return '<div class="cal-weekday' + (i === 6 ? ' sun' : '') + '">' + w + '</div>'; }).join('') +
         cells.map(function (date) {
           var inMonth = date.slice(0, 7) === monthKey, isToday = date === today, isSel = date === active, list = byDay[date] || [];
-          var more = list.length > 3;
+          var compact = !!el.closest('.size-half');
+          var showMax = compact ? 1 : 3;
+          var more = list.length > showMax;
           var num = Number(date.slice(8, 10));
           var label = (date.slice(-2) === '01' ? (Number(date.slice(5, 7)) + '월 ') : '') + num;
           return '<div class="cal-day' + (isToday ? ' today' : '') + (isSel ? ' selected' : '') + (inMonth ? '' : ' outside') + '" data-day="' + h(date) + '" role="button" tabindex="0" aria-label="' + h(date) + ' 일정 ' + list.length + '개">' +
             '<div class="cal-day-head"><span class="cal-date">' + label + '</span>' +
             (list.length ? '<span class="cal-count">' + list.length + '</span>' : '') + '</div>' +
-            list.slice(0, 3).map(function (e) {
+            list.slice(0, showMax).map(function (e) {
               return '<div class="cal-event ' + (e.src === 'ics' ? 'ics' : '') + '" title="' + h((e.time || '종일') + ' ' + e.title) + '"><span>' + (e.time ? h(e.time) + ' ' : '') + h(e.title) + '</span></div>';
             }).join('') +
-            (more ? '<div class="cal-more">+' + (list.length - 3) + '</div>' : '') +
+            (more ? '<div class="cal-more">+' + (list.length - showMax) + '</div>' : '') +
             '</div>';
         }).join('') + '</section></div>' +
-        '<p class="data-note">파란 동그라미(26px)는 오늘, 일요일 칸 이름은 빨강이에요. 날짜를 누르면 그 날에 일정을 추가할 수 있어요. 맨 위 다음 일정은 이 달력에서 가장 가까운 일정이에요. (예시) 일정은 자리표시자예요.</p>' +
+        '<p class="data-note">파란 동그라미는 오늘, 일요일 칸 이름은 빨강이에요. 날짜를 누르면 그 날에 일정을 추가할 수 있어요. 맨 위 다음 일정은 이 달력에서 가장 가까운 일정이에요. (예시) 일정은 자리표시자예요.</p>' +
         '<h3 class="cal-h">일정 추가</h3>' +
         '<form class="field" data-add><input type="date" name="date" value="' + h(active) + '" aria-label="날짜"><input type="time" name="time" value="09:00" style="max-width:120px" aria-label="시간"><input type="text" name="title" maxlength="80" placeholder="일정 이름 (예: 아침 점검)" aria-label="일정 이름"><button class="btn small primary" type="submit">추가</button></form>' +
         manualList(today, '오늘 일정 <span class="chip gray">직접 적는 목록</span>') +

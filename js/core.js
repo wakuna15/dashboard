@@ -110,7 +110,19 @@
     s.data = s.data || {};
     s.settings = s.settings || {};
     s.profile = s.profile || { name: '소피', role: '몰타 · 서울' };
-    s.layout = (s.layout || []).filter(function (it) { return it && it.uid && it.type; });
+    s.layout = (s.layout || []).filter(function (it) {
+      if (!it || !it.uid || !it.type) return false;
+      if (it.type === 'hub') {
+        delete s.data[it.uid];
+        delete s.settings[it.uid];
+        return false;
+      }
+      return true;
+    });
+    if (!s.calendarHalfApplied) {
+      s.layout.forEach(function (it) { if (it.type === 'calendar') it.size = 'half'; });
+      s.calendarHalfApplied = true;
+    }
     return s;
   }
   function persist() {
@@ -158,7 +170,7 @@
   function runCleanups(u) { (cleanups[u] || []).forEach(function (f) { try { f(); } catch (e) {} }); delete cleanups[u]; }
 
   function route() {
-    var m = location.hash.match(/^#\/(home|m|settings)(?:\/([\w-]+))?/);
+    var m = location.hash.match(/^#\/(home|m|settings|hub)(?:\/([\w-]+))?/);
     return m ? { page: m[1], uid: m[2] } : { page: 'home' };
   }
   function itemTitle(item) {
@@ -263,13 +275,15 @@
       [first('weather'), 'sun', '날씨', onType('weather')],
       [first('routine'), 'routine', '루틴', onType('routine')],
       [first('calendar'), 'calendar', '일정', onType('calendar')],
+      ['#/hub', 'bot', '허브', r.page === 'hub'],
       ['#/settings', 'settings', '설정', r.page === 'settings']
     ];
+    var hubNav = (window.Hub && Hub.sidebarHtml) ? Hub.sidebarHtml(r.page === 'hub' ? (r.uid || 'all') : '') : '';
     return '<div class="shell">' +
       '<aside class="sidebar" aria-label="주 메뉴">' + brandHtml() +
         '<label class="side-search">' + icon('search') + '<input type="search" data-nav-filter placeholder="모듈 검색" aria-label="모듈 검색" autocomplete="off"></label>' +
         '<button type="button" class="btn side-edit" data-action="picker">' + icon('plus') + '모듈 추가·배치 편집</button>' +
-        '<nav class="nav-list">' + navHtml() + '</nav>' +
+        '<nav class="nav-list">' + navHtml() + hubNav + '</nav>' +
         '<div class="sidebar-bottom"><a class="nav-link ' + (r.page === 'settings' ? 'active' : '') + '" href="#/settings" draggable="false">' + icon('settings') + '<span class="nav-text">설정</span></a>' +
           '<div class="profile"><span class="avatar">' + h((p.name || '소').slice(0, 1)) + '</span><div class="profile-copy"><strong>' + h(p.name) + '</strong><small>' + h(p.role) + '</small></div></div></div>' +
       '</aside>' +
@@ -403,6 +417,11 @@
     if (r.page === 'settings') {
       main.innerHTML = settingsHtml();
       document.title = '설정 · ' + (CFG.siteName || '소피');
+    } else if (r.page === 'hub') {
+      main.innerHTML = '<div id="hub-root"></div>' + footerHtml();
+      if (window.Hub && Hub.renderMain) Hub.renderMain(document.getElementById('hub-root'), r.uid || 'all');
+      else document.getElementById('hub-root').innerHTML = '<p class="empty">봇 허브를 불러오지 못했어요.</p>';
+      document.title = '내 봇 허브 · ' + (CFG.siteName || '소피');
     } else if (r.page === 'm') {
       var item = state.layout.find(function (i) { return i.uid === r.uid && registry[i.type]; });
       if (!item) { location.replace('#/home'); return; }
@@ -736,6 +755,16 @@
       window.scrollTo(0, 0);
     });
     render();
+    if (window.Hub && Hub.prefetch) {
+      Hub.prefetch().then(function () {
+        var r = route();
+        var active = r.page === 'hub' ? (r.uid || 'all') : '';
+        var side = document.querySelector('[data-hub-side]');
+        if (side && Hub.sidebarHtml) side.outerHTML = Hub.sidebarHtml(active);
+        var root = document.getElementById('hub-root');
+        if (root && Hub.renderMain) Hub.renderMain(root, r.uid || 'all');
+      });
+    }
     setInterval(renderNextBar, 60 * 1000);
   }
 
@@ -749,6 +778,7 @@
     pad: pad,
     findByType: findByType,
     collectEvents: collectCalendarEvents,
-    nextUp: nextEvent
+    nextUp: nextEvent,
+    refresh: function () { render(); }
   };
 })();

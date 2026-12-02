@@ -1,18 +1,22 @@
 {
   "note": "자리표시자 파일입니다. 실제 봇 기록으로 통째로 바꿔 주세요. 개인 정보(전화번호, 주소, 계정, 실명 메모)는 넣지 마세요. 바꾸는 법은 README.md 를 보세요.",
-  "bots": [
-    { "id": "jani", "name": "자니", "desc": "일정·개인 메모" },
-    { "id": "auction", "name": "경매", "desc": "입찰 전 체크 메모" },
-    { "id": "english", "name": "영어공부", "desc": "표현·복습" },
-    { "id": "stock", "name": "주식", "desc": "국장·미장 메모" },
-    { "id": "food", "name": "맛집", "desc": "가고 싶은 곳" },
-    { "id": "malta-news", "name": "몰타 뉴스", "desc": "현지 소식 메모" },
-    { "id": "realty", "name": "부동산 시황", "desc": "시황 메모" },
-    { "id": "travel", "name": "여행", "desc": "여행 준비" },
-    { "id": "blog", "name": "블로그", "desc": "글감" },
-    { "id": "kr-news", "name": "한국 뉴스", "desc": "국내 소식 메모" },
-    { "id": "kim-shorts", "name": "김숏츠", "desc": "짧은 영상 아이디어" }
-  ],
+  "overview": {
+    "name": "전체",
+    "summary": "모든 봇의 기록을 한 목록으로 봐요. (예시)"
+  },
+  "bots": {
+    "jani": { "name": "자니", "summary": "일정·개인 메모. 최근: 아침 브리핑 (예시)" },
+    "auction": { "name": "경매", "summary": "입찰 전 체크. 최근: 보증금·신분증 (예시)" },
+    "english": { "name": "영어공부", "summary": "표현 복습. 최근: 오늘 외울 문장 (예시)" },
+    "stock": { "name": "주식", "summary": "국장·미장 메모. 최근: 시황 한 줄 (예시)" },
+    "food": { "name": "맛집", "summary": "가고 싶은 곳. 최근: 맛집 메모 (예시)" },
+    "malta-news": { "name": "몰타 뉴스", "summary": "몰타 현지 소식. 최근: 현지 소식 요약 (예시)" },
+    "realty": { "name": "부동산 시황", "summary": "부동산 시황 메모. 최근: 기억할 헤드라인 (예시)" },
+    "travel": { "name": "여행", "summary": "여행 준비. 최근: 도시 목록 (예시)" },
+    "blog": { "name": "블로그", "summary": "글감. 최근: 다음 글 주제 (예시)" },
+    "kr-news": { "name": "한국 뉴스", "summary": "국내 소식 메모. 최근: 한국 헤드라인 (예시)" },
+    "kim-shorts": { "name": "김숏츠", "summary": "짧은 영상 아이디어. 최근: 15초 한 문장 (예시)" }
+  },
   "entries": [
     {
       "id": "ex-jani-1",

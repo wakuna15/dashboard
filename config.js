@@ -22,9 +22,8 @@ window.DASHBOARD_CONFIG = {
     { id: 'weather', on: true, size: 'full', settings: { placeA: 'valletta', placeB: 'seoul' } },
     { id: 'routine', on: true, size: 'half' },
     { id: 'news', on: true, size: 'half' },
-    { id: 'calendar', on: true, size: 'full' },
+    { id: 'calendar', on: true, size: 'half' },
     { id: 'projects', on: true, size: 'full' },
-    { id: 'auction', on: true, size: 'full' },
-    { id: 'hub', on: true, size: 'full' }
+    { id: 'auction', on: true, size: 'full' }
   ]
 };
